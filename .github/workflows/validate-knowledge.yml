@@ -8,6 +8,11 @@ on:
       - "scripts/knowledge/**"
       - "tests/knowledge.test.js"
       - "package.json"
+      - "src/index.js"
+      - "src/knowledge.js"
+      - "wrangler.jsonc"
+      - "database/migrations/**"
+      - "tests/knowledge-api.test.js"
       - ".github/workflows/validate-knowledge.yml"
   pull_request:
     paths:
@@ -15,6 +20,11 @@ on:
       - "scripts/knowledge/**"
       - "tests/knowledge.test.js"
       - "package.json"
+      - "src/index.js"
+      - "src/knowledge.js"
+      - "wrangler.jsonc"
+      - "database/migrations/**"
+      - "tests/knowledge-api.test.js"
   workflow_dispatch:
 
 jobs:
