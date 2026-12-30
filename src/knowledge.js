@@ -452,11 +452,20 @@ async function updateDraftDocument(request,env,documentId){
   fields.push("updated_at=?","version=version+1");
   values.push(now,documentId);
   try{
-    await env.KB_DB.batch([
-      env.KB_DB.prepare("UPDATE kb_documents SET "+fields.join(",")+" WHERE document_id=? AND publication_status='draft'").bind(...values),
+    const statements=[
+      env.KB_DB.prepare("UPDATE kb_documents SET "+fields.join(",")+" WHERE document_id=? AND publication_status='draft'").bind(...values)
+    ];
+    if(Object.prototype.hasOwnProperty.call(body,"primary_domain")){
+      statements.push(
+        env.KB_DB.prepare("UPDATE kb_topics SET domain=?,updated_at=? WHERE topic_id IN (SELECT topic_id FROM kb_document_topics WHERE document_id=?)")
+          .bind(body.primary_domain,now,documentId)
+      );
+    }
+    statements.push(
       env.KB_DB.prepare("INSERT INTO kb_audit_log (audit_id,actor,action,entity_type,entity_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)")
         .bind(makeId("KBA-"),"admin","update_draft","document",documentId,JSON.stringify({updated_fields:fields.map(x=>x.split("=")[0])}),now)
-    ]);
+    );
+    await env.KB_DB.batch(statements);
     return response(request,{ok:true,document_id:documentId,updated_fields:fields.map(x=>x.split("=")[0]),version:Number(current.version||1)+1,updated_at:now});
   }catch{
     return fail(request,"Perubahan draft gagal disimpan.",409,"update_failed");
