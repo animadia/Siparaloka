@@ -16,7 +16,7 @@ function makeRequest(path, options = {}) {
 }
 const env = { CORS_ORIGINS: ORIGIN };
 
-function fakeDb() {
+function fakeDb(firstRow = null) {
   return {
     statements: [],
     prepare(sql) {
@@ -25,7 +25,7 @@ function fakeDb() {
         bind(...values) {
           state.values = values;
           return {
-            first: async () => null,
+            first: async () => firstRow,
             all: async () => ({ results: [] }),
             run: async () => ({ success: true })
           };
@@ -122,4 +122,47 @@ test("manual import stores new documents as drafts requiring review", async () =
   assert.equal(body.publication_status, "draft");
   assert.equal(body.verification_status, "needs_review");
   assert.ok(db.statements.length > 0);
+});
+
+test("admin can edit a draft document and the version is audited", async () => {
+  const db = fakeDb({
+    document_id: "KBD-000201",
+    is_example: 0,
+    publication_status: "draft",
+    verification_status: "needs_review",
+    version: 1
+  });
+  const response = await worker.fetch(
+    makeRequest("/api/v1/admin/knowledge/documents/KBD-000201", {
+      method: "PATCH",
+      token: "test-admin",
+      body: { title: "Judul diperbaiki", summary: "Ringkasan hasil koreksi." }
+    }),
+    { ...env, KB_ADMIN_TOKEN: "test-admin", KB_DB: db }
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.version, 2);
+  assert.ok(body.updated_fields.includes("title"));
+  assert.ok(db.statements.length === 2);
+});
+
+test("admin cannot edit a published document through the draft editor", async () => {
+  const db = fakeDb({
+    document_id: "KBD-000202",
+    is_example: 0,
+    publication_status: "published",
+    verification_status: "verified",
+    version: 2
+  });
+  const response = await worker.fetch(
+    makeRequest("/api/v1/admin/knowledge/documents/KBD-000202", {
+      method: "PATCH",
+      token: "test-admin",
+      body: { title: "Tidak boleh diubah langsung" }
+    }),
+    { ...env, KB_ADMIN_TOKEN: "test-admin", KB_DB: db }
+  );
+  assert.equal(response.status, 409);
+  assert.equal(db.statements.length, 0);
 });
