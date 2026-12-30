@@ -61,7 +61,7 @@ function responseHeaders(origin, env) {
   });
   if (origin && originAllowed(origin, env)) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     headers.set("Access-Control-Max-Age", "86400");
   }
