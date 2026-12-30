@@ -97,6 +97,14 @@ function recordText(record, kind) {
       record.legacy_creator_text, record.legacy_studio_text, record.synopsis
     ].filter(Boolean).join(" "));
   }
+  if (kind === "ip") {
+    return normalise([
+      record.ip_name, record.ip_name_alt, record.ip_slug,
+      record.ip_stage, record.ip_type, record.ip_category,
+      record.first_release_year, record.creator_name,
+      record.owner_organization_name, record.status, record.description
+    ].filter(Boolean).join(" "));
+  }
   if (kind === "organization") {
     return normalise([
       record.organization_name, record.organization_group,
@@ -121,7 +129,7 @@ function scoreRecord(record, kind, terms) {
   }
   const title = normalise(
     kind === "film" ? record.title :
-    kind === "organization" ? record.organization_name : record.event_name
+    kind === "organization" ? record.organization_name : kind === "ip" ? record.ip_name : record.event_name
   );
   const phrase = terms.join(" ");
   if (phrase.length > 2 && title.includes(phrase)) score += 5;
@@ -194,6 +202,22 @@ function makeOrganizationRecord(row, apiBase) {
   };
 }
 
+function makeIpRecord(row, apiBase) {
+  const links = [];
+  addSourceLink(links, row.source_title || "Sumber IP", row.source_url);
+  const slug = String(row.ip_slug || "");
+  return {
+    kind: "ip", id: String(row.ip_id || ""), name: row.ip_name || "",
+    stage: row.ip_stage ?? null, type: row.ip_type ?? null,
+    category: row.ip_category ?? null, year: row.first_release_year ?? null,
+    creator: row.creator_name ?? null, owner: row.owner_organization_name ?? null,
+    status: row.status ?? null, description: row.description ?? null,
+    verification_status: row.verification_status,
+    archive_url: slug ? `${apiBase}/api/v1/ips/${encodeURIComponent(slug)}` : `${apiBase}/api/v1/ips`,
+    source_links: links
+  };
+}
+
 function makeEventRecord(row, apiBase) {
   const links = [];
   addSourceLink(links, "Halaman resmi acara", row.official_url);
@@ -226,6 +250,10 @@ function organizationGroup(message) {
   return "";
 }
 
+function shouldSearchIps(message) {
+  return /\bip\b|intellectual property|kekayaan intelektual|properti intelektual|karakter|franchise|waralaba|serial animasi|game|gim/i.test(message);
+}
+
 function shouldSearchEvents(message) {
   return /festival|acara|event|pameran|screening|pemutaran|lomba|kompetisi/i.test(message);
 }
@@ -239,6 +267,7 @@ export async function retrieveArchiveContext(message, env) {
   const filmMap = new Map();
   const organizationMap = new Map();
   const eventMap = new Map();
+  const ipMap = new Map();
 
   const jobs = [];
   if (broadOverview) {
@@ -256,6 +285,11 @@ export async function retrieveArchiveContext(message, env) {
       fetchJson(`${apiBase}/api/v1/events?limit=200`)
         .then((data) => mergeRows(eventMap, data.results, "event_id"))
         .catch((error) => failures.push({ source: "events", error: error.message }))
+    );
+    jobs.push(
+      fetchJson(`${apiBase}/api/v1/ips?limit=200`)
+        .then((data) => mergeRows(ipMap, data.results, "ip_id"))
+        .catch((error) => failures.push({ source: "ips", error: error.message }))
     );
   } else if (searchTerms.length) {
     for (const term of searchTerms) {
@@ -311,6 +345,25 @@ export async function retrieveArchiveContext(message, env) {
     );
   }
 
+  if (!broadOverview && shouldSearchIps(message)) {
+    if (searchTerms.length) {
+      for (const term of searchTerms) {
+        const params = new URLSearchParams({ q: term, limit: "60" });
+        jobs.push(
+          fetchJson(`${apiBase}/api/v1/ips?${params}`)
+            .then((data) => mergeRows(ipMap, data.results, "ip_id"))
+            .catch((error) => failures.push({ source: "ips", error: error.message }))
+        );
+      }
+    } else {
+      jobs.push(
+        fetchJson(`${apiBase}/api/v1/ips?limit=100`)
+          .then((data) => mergeRows(ipMap, data.results, "ip_id"))
+          .catch((error) => failures.push({ source: "ips", error: error.message }))
+      );
+    }
+  }
+
   await Promise.all(jobs);
 
   const films = [...filmMap.values()]
@@ -334,7 +387,14 @@ export async function retrieveArchiveContext(message, env) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
-  const records = [...films, ...organizations, ...events]
+  const ips = [...ipMap.values()]
+    .filter((row) => row.verification_status === "verified" && row.publication_status === "published")
+    .map((row) => ({ score: scoreRecord(row, "ip", searchTerms), record: makeIpRecord(row, apiBase) }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  const records = [...films, ...organizations, ...events, ...ips]
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_CONTEXT_RECORDS)
     .map((item) => item.record);
@@ -501,7 +561,8 @@ export default {
         meta: {
           records_used: context.records.length,
           query_terms: context.query_terms,
-          source_warnings: context.failures.map((item) => item.source),\n          followup_context_used: previousQuestions.length > 0
+          source_warnings: context.failures.map((item) => item.source),
+          followup_context_used: previousQuestions.length > 0
         }
       }, 200, origin, env);
     } catch {
