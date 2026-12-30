@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/schemas/quote.schema.json",
+  "title": "Siparaloka Attributed Quote",
+  "type": "object",
+  "required": [
+    "quote_id",
+    "document_id",
+    "source_id",
+    "speaker_name",
+    "speaker_role",
+    "quote_text",
+    "original_language",
+    "translation",
+    "context",
+    "quote_type",
+    "quoted_at",
+    "rights_status",
+    "verification_status",
+    "is_example"
+  ],
+  "properties": {
+    "quote_id": {
+      "type": "string",
+      "pattern": "^KBQ-[0-9]{6}$"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^KBD-[0-9]{6}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^KBS-[0-9]{6}$"
+    },
+    "speaker_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 250
+    },
+    "speaker_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 250
+    },
+    "quote_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "original_language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "translation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "quote_type": {
+      "type": "string",
+      "enum": [
+        "interview",
+        "speech",
+        "public_post",
+        "panel",
+        "publication",
+        "community_discussion",
+        "other"
+      ]
+    },
+    "quoted_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "rights_status": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "metadata_only",
+        "summary_allowed",
+        "short_quote_allowed",
+        "licensed_copy",
+        "restricted"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "needs_review",
+        "verified",
+        "disputed",
+        "rejected"
+      ]
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
