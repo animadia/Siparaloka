@@ -203,7 +203,7 @@
       "primary_domain": "industry_and_economy",
       "language": "id",
       "topics": [
-        "industry_and_economy"
+        "industry-and-economy"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000003",
@@ -230,7 +230,7 @@
       "primary_domain": "education_and_workforce",
       "language": "id",
       "topics": [
-        "education_and_workforce"
+        "education-and-workforce"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -257,7 +257,7 @@
       "primary_domain": "research_and_reports",
       "language": "id",
       "topics": [
-        "research_and_reports"
+        "research-and-reports"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000005",
@@ -284,7 +284,7 @@
       "primary_domain": "interviews_and_quotes",
       "language": "id",
       "topics": [
-        "interviews_and_quotes"
+        "interviews-and-quotes"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000006",
@@ -311,7 +311,7 @@
       "primary_domain": "interviews_and_quotes",
       "language": "id",
       "topics": [
-        "interviews_and_quotes"
+        "interviews-and-quotes"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000001",
@@ -338,7 +338,7 @@
       "primary_domain": "issues_and_policy",
       "language": "id",
       "topics": [
-        "issues_and_policy"
+        "issues-and-policy"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000002",
@@ -365,7 +365,7 @@
       "primary_domain": "issues_and_policy",
       "language": "id",
       "topics": [
-        "issues_and_policy"
+        "issues-and-policy"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000003",
@@ -392,7 +392,7 @@
       "primary_domain": "studios_and_organizations",
       "language": "id",
       "topics": [
-        "studios_and_organizations"
+        "studios-and-organizations"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -419,7 +419,7 @@
       "primary_domain": "production_and_technology",
       "language": "id",
       "topics": [
-        "production_and_technology"
+        "production-and-technology"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000005",
@@ -446,7 +446,7 @@
       "primary_domain": "festivals_and_awards",
       "language": "id",
       "topics": [
-        "festivals_and_awards"
+        "festivals-and-awards"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000006",
@@ -473,7 +473,7 @@
       "primary_domain": "festivals_and_awards",
       "language": "id",
       "topics": [
-        "festivals_and_awards"
+        "festivals-and-awards"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000001",
@@ -500,7 +500,7 @@
       "primary_domain": "audience_and_popularity",
       "language": "id",
       "topics": [
-        "audience_and_popularity"
+        "audience-and-popularity"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000002",
@@ -527,7 +527,7 @@
       "primary_domain": "glossary_and_reference",
       "language": "id",
       "topics": [
-        "glossary_and_reference"
+        "glossary-and-reference"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000003",
@@ -554,7 +554,7 @@
       "primary_domain": "people_and_credits",
       "language": "id",
       "topics": [
-        "people_and_credits"
+        "people-and-credits"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -581,7 +581,7 @@
       "primary_domain": "culture_and_community",
       "language": "id",
       "topics": [
-        "culture_and_community"
+        "culture-and-community"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000005",
@@ -608,7 +608,7 @@
       "primary_domain": "works_and_ip",
       "language": "id",
       "topics": [
-        "works_and_ip"
+        "works-and-ip"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000006",
@@ -777,7 +777,7 @@
     },
     {
       "topic_id": "KBT-000002",
-      "slug": "works_and_ip",
+      "slug": "works-and-ip",
       "label": "Works And Ip",
       "description": "Topik contoh untuk domain works_and_ip.",
       "domain": "works_and_ip",
@@ -786,7 +786,7 @@
     },
     {
       "topic_id": "KBT-000003",
-      "slug": "people_and_credits",
+      "slug": "people-and-credits",
       "label": "People And Credits",
       "description": "Topik contoh untuk domain people_and_credits.",
       "domain": "people_and_credits",
@@ -795,7 +795,7 @@
     },
     {
       "topic_id": "KBT-000004",
-      "slug": "studios_and_organizations",
+      "slug": "studios-and-organizations",
       "label": "Studios And Organizations",
       "description": "Topik contoh untuk domain studios_and_organizations.",
       "domain": "studios_and_organizations",
@@ -804,7 +804,7 @@
     },
     {
       "topic_id": "KBT-000005",
-      "slug": "education_and_workforce",
+      "slug": "education-and-workforce",
       "label": "Education And Workforce",
       "description": "Topik contoh untuk domain education_and_workforce.",
       "domain": "education_and_workforce",
@@ -813,7 +813,7 @@
     },
     {
       "topic_id": "KBT-000006",
-      "slug": "industry_and_economy",
+      "slug": "industry-and-economy",
       "label": "Industry And Economy",
       "description": "Topik contoh untuk domain industry_and_economy.",
       "domain": "industry_and_economy",
@@ -822,7 +822,7 @@
     },
     {
       "topic_id": "KBT-000007",
-      "slug": "issues_and_policy",
+      "slug": "issues-and-policy",
       "label": "Issues And Policy",
       "description": "Topik contoh untuk domain issues_and_policy.",
       "domain": "issues_and_policy",
@@ -831,7 +831,7 @@
     },
     {
       "topic_id": "KBT-000008",
-      "slug": "audience_and_popularity",
+      "slug": "audience-and-popularity",
       "label": "Audience And Popularity",
       "description": "Topik contoh untuk domain audience_and_popularity.",
       "domain": "audience_and_popularity",
@@ -840,7 +840,7 @@
     },
     {
       "topic_id": "KBT-000009",
-      "slug": "festivals_and_awards",
+      "slug": "festivals-and-awards",
       "label": "Festivals And Awards",
       "description": "Topik contoh untuk domain festivals_and_awards.",
       "domain": "festivals_and_awards",
@@ -849,7 +849,7 @@
     },
     {
       "topic_id": "KBT-000010",
-      "slug": "production_and_technology",
+      "slug": "production-and-technology",
       "label": "Production And Technology",
       "description": "Topik contoh untuk domain production_and_technology.",
       "domain": "production_and_technology",
@@ -858,7 +858,7 @@
     },
     {
       "topic_id": "KBT-000011",
-      "slug": "interviews_and_quotes",
+      "slug": "interviews-and-quotes",
       "label": "Interviews And Quotes",
       "description": "Topik contoh untuk domain interviews_and_quotes.",
       "domain": "interviews_and_quotes",
@@ -867,7 +867,7 @@
     },
     {
       "topic_id": "KBT-000012",
-      "slug": "culture_and_community",
+      "slug": "culture-and-community",
       "label": "Culture And Community",
       "description": "Topik contoh untuk domain culture_and_community.",
       "domain": "culture_and_community",
@@ -876,7 +876,7 @@
     },
     {
       "topic_id": "KBT-000013",
-      "slug": "glossary_and_reference",
+      "slug": "glossary-and-reference",
       "label": "Glossary And Reference",
       "description": "Topik contoh untuk domain glossary_and_reference.",
       "domain": "glossary_and_reference",
@@ -885,7 +885,7 @@
     },
     {
       "topic_id": "KBT-000014",
-      "slug": "research_and_reports",
+      "slug": "research-and-reports",
       "label": "Research And Reports",
       "description": "Topik contoh untuk domain research_and_reports.",
       "domain": "research_and_reports",
