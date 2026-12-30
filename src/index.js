@@ -303,7 +303,7 @@ export async function retrieveArchiveContext(message, env) {
     }
   }
 
-  if (shouldSearchEvents(message) || terms.length === 0) {
+  if (shouldSearchEvents(message) || broadOverview) {
     jobs.push(
       fetchJson(`${apiBase}/api/v1/events?limit=200`)
         .then((data) => mergeRows(eventMap, data.results, "event_id"))
@@ -466,7 +466,7 @@ export default {
 
     if (!context.records.length) {
       const failedSources = context.failures.map((item) => item.source);
-      if (failedSources.length >= 2) {
+      if (failedSources.length > 0) {
         return json({ ok: false, error: "Sumber arsip sedang tidak bisa diakses. Jawaban tidak dibuat agar tidak menebak." }, 502, origin, env);
       }
       return json({
