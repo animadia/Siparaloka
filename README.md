@@ -34,11 +34,35 @@ Open **Actions → Validate Animation Archive**. It runs automatically on pushes
 
 On a push to `main`, a separate write-enabled job rebuilds and commits `metadata/index.json`. Pull Request validation runs with read-only repository permissions.
 
+## Siparaloka AI runtime
+
+The repository now includes a Cloudflare Worker in `src/index.js`. It is the AI backend; the AnimaSipar website is intended to host only the chat interface.
+
+- `POST /api/ask` accepts a JSON body such as `{"message":"Ceritakan karya animasi ..."}`.
+- `GET /health` reports whether the Worker is reachable.
+- The Worker retrieves public catalogue records from AnimaSipar's read-only API, then sends only verified records to Workers AI.
+- Film records come from AnimaSipar's already-published and verified film catalogue. Organization and event results are additionally filtered to `verification_status: "verified"`.
+- Responses include archive record IDs, archive API links, and available official/source links. The model is instructed not to fill missing facts from general knowledge.
+- The browser chat should call this Worker from the AnimaSipar origin. Only the configured CORS origin is allowed.
+
+The `metadata/index.json` pipeline remains a separate Siparaloka curation/import path. It currently contains zero production records and is not presented as a complete representation of the AnimaSipar archive.
+
+## Deploy the AI Worker
+
+1. Install Node.js 22 or newer and run `npm install`.
+2. Connect Wrangler to the Cloudflare account that will host Siparaloka.
+3. Confirm the Workers AI binding is available, then run `npm test`.
+4. Deploy with `npm run deploy`.
+5. Copy the deployed Worker URL and configure the AnimaSipar chat widget to use that URL.
+
+Workers AI inference can incur usage charges. Do not put API tokens or secrets in browser code or commit them to this repository.
+
 ## Important limitations
 
 - Passing JSON validation does not prove that historical claims are true. Human source review is required.
-- The first version uses lightweight text indexing, not a vector database.
-- The AI must be supplied with the latest `metadata/index.json`; this repository does not automatically connect to a chat model.
+- The first runtime uses keyword retrieval from AnimaSipar's public read API, not semantic/vector search.
+- The runtime can only answer with records currently available through the public AnimaSipar API. Google Drive source sheets are not yet synchronized automatically.
+- A verified record status is a curation signal; the model still must not infer details that the record does not contain.
 - Do not upload raw animation videos, renders, Blender projects, or other large production files. Keep metadata and source links only.
 
 ## Record ID convention
