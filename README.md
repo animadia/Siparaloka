@@ -61,11 +61,12 @@ Workers AI inference can incur usage charges. Do not put API tokens or secrets i
 
 The AI runtime is deployed separately from the AnimaSipar website.
 
-1. In **Siparaloka → Settings → Secrets and variables → Actions**, add `CLOUDFLARE_API_TOKEN`. It must have permission to deploy Workers and use the Workers AI binding for the Cloudflare account already used by AnimaSipar.
-2. Open **Actions → Deploy Siparaloka AI Worker → Run workflow**.
-3. Select `main`, check `confirm_production_deploy`, and run the workflow.
-4. The workflow runs `npm test`, deploys the Worker, then checks `https://siparaloka-ai.augies270.workers.dev/health`.
-5. When deployment succeeds, visit AnimaSipar's `/ai.html` page and send a test question.
+1. Make sure a Worker named `siparaloka-ai` exists in the same Cloudflare account as AnimaSipar and that the account's `workers.dev` subdomain is enabled. A first-time creation may require Workers Admin; to use a narrower token, create the Worker name in the Cloudflare dashboard first, then grant the token Workers Editor scoped to that Worker.
+2. In **Siparaloka → Settings → Secrets and variables → Actions**, add `CLOUDFLARE_API_TOKEN`. The token must be allowed to deploy the existing Worker. Do not add the token to source code or send it through chat.
+3. Open **Actions → Deploy Siparaloka AI Worker → Run workflow**.
+4. Select `main`, check `confirm_production_deploy`, and run the workflow.
+5. The workflow runs `npm test`, deploys the Worker, then checks `https://siparaloka-ai.augies270.workers.dev/health`.
+6. When deployment succeeds, visit AnimaSipar's `/ai.html` page and send a test question.
 
 Do not paste a Cloudflare API token into source code, issues, pull requests, or chat. The deploy workflow is manual and requires the explicit confirmation input.
 
