@@ -12,5 +12,12 @@
     "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "ANIMASIPAR_API": "https://animasipar-api.augies270.workers.dev",
     "CORS_ORIGINS": "https://animasipar.augies270.workers.dev"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "KB_DB",
+      "database_name": "siparaloka-knowledge",
+      "migrations_dir": "database/migrations"
+    }
+  ]
 }
