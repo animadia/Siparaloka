@@ -1,7 +1,7 @@
 # AINAKI historic feed & Threads public voices — 31 December 2026
 
 ## Scope
-- AINAKI: 72 public posts from its paginated feed, spanning 11 June–27 November 2026. The profile lookup reported 1,068 total posts. Some records are reposts or partner announcements shown in the AINAKI feed.
+- AINAKI: 84 public feed/collaboration posts from its paginated feed, spanning 27 May–27 November 2026. The profile lookup reported 1,068 total posts. Some records are reposts or partner announcements shown in the AINAKI feed.
 - Threads: 8 public posts plus 2 public profiles, selected from previously surfaced posts and one user-provided share link. Individual post retrieval succeeded even though keyword-search and direct page scraping did not.
 - Records in this batch: 82 sources, 80 social observations, 2 curated briefs and 10 evidence-linked claims.
 
