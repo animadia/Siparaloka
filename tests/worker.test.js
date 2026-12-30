@@ -104,7 +104,21 @@ test("retrieveArchiveContext only returns verified organization and event record
   }
 });
 
-test("health endpoint reports the service without requiring AI calls", async () => {
+
+test("broad overview query loads multiple verified archive categories", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockArchiveFetch;
+  try {
+    const context = await retrieveArchiveContext("Ceritakan gambaran perjalanan animasi Indonesia", makeEnv());
+    assert.ok(context.records.some((record) => record.kind === "film"));
+    assert.ok(context.records.some((record) => record.kind === "organization"));
+    assert.ok(context.records.some((record) => record.kind === "event"));
+    assert.ok(context.records.every((record) => record.verification_status === "verified"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+\ntest("health endpoint reports the service without requiring AI calls", async () => {
   const response = await worker.fetch(request("/health"), makeEnv());
   assert.equal(response.status, 200);
   const body = await response.json();
