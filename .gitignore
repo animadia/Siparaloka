@@ -1,0 +1,28 @@
+# Raw animation/video files — do not store in this repository
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.mxf
+
+# Production and large project files
+*.blend
+*.blend1
+*.psd
+*.aep
+*.prproj
+*.zip
+*.7z
+*.rar
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets and OS files
+.env
+.DS_Store
+Thumbs.db
