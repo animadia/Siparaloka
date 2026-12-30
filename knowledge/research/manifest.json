@@ -28,12 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-initial-scan",
+    "id": "2026-12-31-arc-unite-oral-history",
     "status": "exploratory",
-    "source_count": 16,
-    "document_count": 9,
-    "claim_count": 4,
-    "social_observation_count": 23,
-    "notes": "A first scan, not exhaustive coverage. See batch collection-notes.md."
+    "source_count": 35,
+    "document_count": 12,
+    "claim_count": 14,
+    "quote_count": 24,
+    "notes": "ARC-UNITE oral histories, FFI/Animania/IAM festival materials and a multi-perspective Nussa IP case dossier. All records remain draft/needs_review; not imported into D1."
   }
 }

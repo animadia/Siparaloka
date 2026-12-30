@@ -7,6 +7,7 @@ This directory is the **canonical GitHub archive for research collected for Sipa
 - `batches/<date>-<name>/sources.jsonl`: one source record per line, aligned with `knowledge/schemas/source.schema.json`.
 - `batches/<date>-<name>/documents.jsonl`: curator-authored synthesis records aligned with `knowledge/schemas/document.schema.json`.
 - `batches/<date>-<name>/claims.jsonl`: atomic claims aligned with `knowledge/schemas/claim.schema.json`.
+- `batches/<date>-<name>/quotes.jsonl`: short attributed quotations aligned with `knowledge/schemas/quote.schema.json`; include speaker, source, context and timestamp/date where available.
 - `batches/<date>-<name>/social-observations.jsonl`: paraphrased public-post/comment observations aligned with `schemas/social-observation.schema.json`.
 - `batches/<date>-<name>/collection-notes.md`: human-readable findings, limitations and next steps.
 - `manifest.json`: archive conventions and collection status.
