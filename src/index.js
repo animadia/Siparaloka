@@ -18,7 +18,7 @@ const STOP_WORDS = new Set([
   "indonesia","animasi","film","karya","video","studio","animator","animatornya",
   "sutradara","director","pembuat","pembuatnya","produser","produksi",
   "komunitas","kampus","sekolah","festival","acara","event","organisasi",
-  "yangmana","dalam","tahun"
+  "yangmana","dalam","tahun","semua","all","archive","arsipnya","sejarah","perjalanan","perkembangan","gambaran","ringkasan","overview","history","journey","evolusi"
 ]);
 
 function normalise(value) {
@@ -233,13 +233,31 @@ function shouldSearchEvents(message) {
 export async function retrieveArchiveContext(message, env) {
   const apiBase = String(env.ANIMASIPAR_API || DEFAULT_API).replace(/\/$/, "");
   const { terms, year } = extractSearchTerms(message);
+  const broadOverview = /sejarah|perjalanan|perkembangan|gambaran|ringkasan|overview|history|journey|evolusi|semua karya|seluruh arsip/i.test(message);
+  const searchTerms = broadOverview ? [] : terms;
   const failures = [];
   const filmMap = new Map();
   const organizationMap = new Map();
   const eventMap = new Map();
 
   const jobs = [];
-  if (terms.length) {
+  if (broadOverview) {
+    jobs.push(
+      fetchJson(`${apiBase}/api/v1/films?limit=100`)
+        .then((data) => mergeRows(filmMap, data.results, "film_id"))
+        .catch((error) => failures.push({ source: "films", error: error.message }))
+    );
+    jobs.push(
+      fetchJson(`${apiBase}/api/v1/organizations?limit=200`)
+        .then((data) => mergeRows(organizationMap, data.results, "organization_id"))
+        .catch((error) => failures.push({ source: "organizations", error: error.message }))
+    );
+    jobs.push(
+      fetchJson(`${apiBase}/api/v1/events?limit=200`)
+        .then((data) => mergeRows(eventMap, data.results, "event_id"))
+        .catch((error) => failures.push({ source: "events", error: error.message }))
+    );
+  } else if (terms.length) {
     for (const term of terms) {
       const params = new URLSearchParams({ q: term, limit: "30" });
       jobs.push(
@@ -297,21 +315,21 @@ export async function retrieveArchiveContext(message, env) {
 
   const films = [...filmMap.values()]
     .filter((row) => row.verification_status === "verified")
-    .map((row) => ({ score: scoreRecord(row, "film", terms), record: makeFilmRecord(row, apiBase) }))
+    .map((row) => ({ score: scoreRecord(row, "film", searchTerms), record: makeFilmRecord(row, apiBase) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 6);
 
   const organizations = [...organizationMap.values()]
     .filter((row) => row.verification_status === "verified")
-    .map((row) => ({ score: scoreRecord(row, "organization", terms), record: makeOrganizationRecord(row, apiBase) }))
+    .map((row) => ({ score: scoreRecord(row, "organization", searchTerms), record: makeOrganizationRecord(row, apiBase) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 4);
 
   const events = [...eventMap.values()]
     .filter((row) => row.verification_status === "verified")
-    .map((row) => ({ score: scoreRecord(row, "event", terms), record: makeEventRecord(row, apiBase) }))
+    .map((row) => ({ score: scoreRecord(row, "event", searchTerms), record: makeEventRecord(row, apiBase) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
