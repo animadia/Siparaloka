@@ -57,6 +57,18 @@ The `metadata/index.json` pipeline remains a separate Siparaloka curation/import
 
 Workers AI inference can incur usage charges. Do not put API tokens or secrets in browser code or commit them to this repository.
 
+## Deploy to Cloudflare
+
+The AI runtime is deployed separately from the AnimaSipar website.
+
+1. In **Siparaloka → Settings → Secrets and variables → Actions**, add `CLOUDFLARE_API_TOKEN`. It must have permission to deploy Workers and use the Workers AI binding for the Cloudflare account already used by AnimaSipar.
+2. Open **Actions → Deploy Siparaloka AI Worker → Run workflow**.
+3. Select `main`, check `confirm_production_deploy`, and run the workflow.
+4. The workflow runs `npm test`, deploys the Worker, then checks `https://siparaloka-ai.augies270.workers.dev/health`.
+5. When deployment succeeds, visit AnimaSipar's `/ai.html` page and send a test question.
+
+Do not paste a Cloudflare API token into source code, issues, pull requests, or chat. The deploy workflow is manual and requires the explicit confirmation input.
+
 ## Important limitations
 
 - Passing JSON validation does not prove that historical claims are true. Human source review is required.
