@@ -120,6 +120,19 @@ ID di atas hanya contoh. Gunakan ID permanen yang unik untuk setiap record; resp
 
 Batas awal satu batch: maksimal 40 sumber, 30 dokumen, 60 klaim, 30 kutipan, 30 metrik, 40 topik, dan 90 operasi database. Impor yang lebih besar perlu dibagi ke beberapa batch.
 
+Draft can be dikoreksi sebelum review melalui:
+
+`PATCH /api/v1/admin/knowledge/documents/KBD-000101`
+
+```json
+{
+  "title": "Judul yang sudah diperbaiki",
+  "summary": "Ringkasan revisi."
+}
+```
+
+Editor ini hanya menerima dokumen berstatus `draft`; dokumen terpublikasi harus melewati proses penarikan/review terlebih dahulu. Setiap perubahan menaikkan versi dan dicatat pada audit log.
+
 ### Review dan publikasi
 
 Admin dapat melihat antrean draft:
