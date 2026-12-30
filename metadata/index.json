@@ -4,6 +4,6 @@
   "policy": "Only verified non-example production records are included.",
   "record_count": 0,
   "excluded_unverified_count": 0,
-  "example_records_ignored": 0,
+  "example_records_ignored": 2,
   "records": []
 }
