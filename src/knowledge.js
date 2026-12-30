@@ -232,9 +232,11 @@ async function importBatch(request,env){
   const now=nowIso();
   const statements=[];
   const counts={sources:0,topics:0,documents:0,claims:0,quotes:0,metrics:0};
+  const createdIds={sources:[],topics:[],documents:[],claims:[],quotes:[],metrics:[]};
 
   for(const source of data.sources){
     const id=cleanText(source.source_id,100)||makeId("KBS-");
+    createdIds.sources.push(id);
     statements.push(insert(
       "INSERT INTO kb_sources (source_id,canonical_url,title,publisher,source_type,publisher_domain,author,language,published_at,event_date,discovered_at,last_checked_at,access_status,rights_status,allowed_usage_json,content_fingerprint,notes,is_example,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?)",
       [id,source.canonical_url,cleanText(source.title,500),cleanText(source.publisher,250),source.source_type,
@@ -249,6 +251,7 @@ async function importBatch(request,env){
 
   for(const topic of data.topics){
     const id=cleanText(topic.topic_id,100)||makeId("KBT-");
+    createdIds.topics.push(id);
     statements.push(insert(
       "INSERT INTO kb_topics (topic_id,slug,label,description,domain,parent_slug,is_example,created_at,updated_at) VALUES (?,?,?,?,?,?,0,?,?)",
       [id,cleanText(topic.slug,120),cleanText(topic.label,120),cleanText(topic.description,1000),topic.domain,optionalText(topic.parent_slug,120),now,now]
@@ -258,6 +261,7 @@ async function importBatch(request,env){
 
   for(const document of data.documents){
     const id=cleanText(document.document_id,100)||makeId("KBD-");
+    createdIds.documents.push(id);
     const sourceIds=[...new Set([document.canonical_source_id,...(Array.isArray(document.source_ids)?document.source_ids:[])].filter(Boolean))];
     const curated=typeof document.curated_content==="string"?document.curated_content:"";
     statements.push(insert(
@@ -297,6 +301,7 @@ async function importBatch(request,env){
 
   for(const claim of data.claims){
     const id=cleanText(claim.claim_id,100)||makeId("KBC-");
+    createdIds.claims.push(id);
     statements.push(insert(
       "INSERT INTO kb_claims (claim_id,document_id,claim_type,claim_text,status,extracted_at,is_example,created_at,updated_at) VALUES (?,?,?,?,'needs_review',?,?,?,?)",
       [id,claim.document_id,claim.claim_type,cleanText(claim.claim_text,2000),claim.extracted_at||now,claim.is_example?1:0,now,now]
@@ -312,6 +317,7 @@ async function importBatch(request,env){
 
   for(const quote of data.quotes){
     const id=cleanText(quote.quote_id,100)||makeId("KBQ-");
+    createdIds.quotes.push(id);
     statements.push(insert(
       "INSERT INTO kb_quotes (quote_id,document_id,source_id,speaker_name,speaker_role,quote_text,original_language,translation,context,quote_type,quoted_at,rights_status,verification_status,is_example,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'needs_review',0,?,?)",
       [id,quote.document_id,quote.source_id,cleanText(quote.speaker_name,250),optionalText(quote.speaker_role,250),
@@ -324,6 +330,7 @@ async function importBatch(request,env){
 
   for(const metric of data.metrics){
     const id=cleanText(metric.metric_id,100)||makeId("KBM-");
+    createdIds.metrics.push(id);
     statements.push(insert(
       "INSERT INTO kb_metrics (metric_id,entity_type,entity_id,entity_label,metric_name,value,unit,platform,period_start,period_end,measured_at,source_id,methodology,comparability_note,verification_status,is_example,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'needs_review',0,?,?)",
       [id,metric.entity_type||"other",optionalText(metric.entity_id,120),cleanText(metric.entity_label,250),
@@ -347,6 +354,7 @@ async function importBatch(request,env){
       ok:true,
       message:"Impor diterima. Seluruh dokumen dan klaim dimasukkan sebagai draft/perlu ditinjau.",
       counts,
+      created_ids:createdIds,
       statements:statements.length,
       publication_status:"draft",
       verification_status:"needs_review"
