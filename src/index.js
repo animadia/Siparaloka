@@ -257,8 +257,8 @@ export async function retrieveArchiveContext(message, env) {
         .then((data) => mergeRows(eventMap, data.results, "event_id"))
         .catch((error) => failures.push({ source: "events", error: error.message }))
     );
-  } else if (terms.length) {
-    for (const term of terms) {
+  } else if (searchTerms.length) {
+    for (const term of searchTerms) {
       const params = new URLSearchParams({ q: term, limit: "30" });
       jobs.push(
         fetchJson(`${apiBase}/api/v1/films?${params}`)
@@ -281,10 +281,10 @@ export async function retrieveArchiveContext(message, env) {
     );
   }
 
-  if (terms.length || shouldSearchOrganizations(message)) {
+  if (!broadOverview && (searchTerms.length || shouldSearchOrganizations(message))) {
     const group = organizationGroup(message);
-    if (terms.length) {
-      for (const term of terms) {
+    if (searchTerms.length) {
+      for (const term of searchTerms) {
         const params = new URLSearchParams({ q: term, limit: "60" });
         if (group) params.set("group", group);
         jobs.push(
@@ -303,7 +303,7 @@ export async function retrieveArchiveContext(message, env) {
     }
   }
 
-  if (shouldSearchEvents(message) || broadOverview) {
+  if (!broadOverview && shouldSearchEvents(message)) {
     jobs.push(
       fetchJson(`${apiBase}/api/v1/events?limit=200`)
         .then((data) => mergeRows(eventMap, data.results, "event_id"))
@@ -339,7 +339,7 @@ export async function retrieveArchiveContext(message, env) {
     .slice(0, MAX_CONTEXT_RECORDS)
     .map((item) => item.record);
 
-  return { records, failures, query_terms: terms };
+  return { records, failures, query_terms: searchTerms };
 }
 
 function allowRequest(ip) {
@@ -375,7 +375,7 @@ async function answerWithAI(message, records, env, previousQuestions = []) {
     message,
     "",
     "Pertanyaan pengguna sebelumnya (hanya untuk memahami rujukan/pronomina; bukan bukti fakta):",
-    previousQuestions.length ? previousQuestions.join("\\n") : "Tidak ada.",
+    previousQuestions.length ? previousQuestions.join("\n") : "Tidak ada.",
     "",
     "Konteks arsip AnimaSipar (JSON). Gunakan hanya record ini sebagai bukti:",
     JSON.stringify(records)
