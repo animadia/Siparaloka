@@ -166,3 +166,17 @@ test("admin cannot edit a published document through the draft editor", async ()
   assert.equal(response.status, 409);
   assert.equal(db.statements.length, 0);
 });
+
+test("CORS preflight allows authenticated PATCH calls from AnimaSipar", async () => {
+  const response = await worker.fetch(new Request("https://siparaloka.test/api/v1/admin/knowledge/documents/KBD-000201", {
+    method: "OPTIONS",
+    headers: {
+      Origin: ORIGIN,
+      "Access-Control-Request-Method": "PATCH",
+      "Access-Control-Request-Headers": "authorization,content-type"
+    }
+  }), env);
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /PATCH/);
+  assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /Authorization/);
+});
