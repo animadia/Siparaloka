@@ -1,0 +1,18 @@
+{
+  "id": "IAA-9001",
+  "title": "DUMMY - Animasi Uji Satu",
+  "year": null,
+  "format": "lainnya",
+  "origin_type": "tidak_diketahui",
+  "synopsis": "Data contoh fiktif untuk menguji sistem arsip.",
+  "credits": [],
+  "source_url": "https://example.com/dummy-archive-record-001",
+  "additional_source_urls": [],
+  "verification_status": "unverified",
+  "tags": [
+    "dummy",
+    "testing"
+  ],
+  "notes": "CONTOH DUMMY. Bukan karya nyata dan bukan data arsip.",
+  "is_example": true
+}
