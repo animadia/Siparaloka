@@ -381,6 +381,68 @@ async function adminDocumentList(request,env,url){
   }
 }
 
+async function updateDraftDocument(request,env,documentId){
+  let body;
+  try{body=await request.json();}catch{return fail(request,"Body JSON tidak valid.");}
+  if(!isObject(body))return fail(request,"Body harus berupa object JSON.");
+  let current;
+  try{current=await env.KB_DB.prepare("SELECT * FROM kb_documents WHERE document_id=?").bind(documentId).first();}
+  catch{return fail(request,"Knowledge Base belum siap.",503,"knowledge_database_not_ready");}
+  if(!current)return fail(request,"Dokumen tidak ditemukan.",404,"not_found");
+  if(current.is_example===1)return fail(request,"Dokumen contoh tidak dapat diedit di database produksi.",409,"example_record");
+  if(current.publication_status!=="draft")return fail(request,"Hanya dokumen berstatus draft yang dapat diedit. Tarik dokumen dari publikasi melalui proses review terlebih dahulu.",409,"document_not_draft");
+
+  const fields=[];
+  const values=[];
+  const add=(column,value)=>{fields.push(column+"=?");values.push(value);};
+  if(Object.prototype.hasOwnProperty.call(body,"title")){
+    const value=cleanText(body.title,500);
+    if(!value)return fail(request,"title tidak boleh kosong.");
+    add("title",value);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"document_type")){
+    if(!DOCUMENT_TYPES.has(body.document_type))return fail(request,"document_type tidak dikenal.");
+    add("document_type",body.document_type);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"primary_domain")){
+    if(!DOMAINS.has(body.primary_domain))return fail(request,"primary_domain tidak dikenal.");
+    add("primary_domain",body.primary_domain);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"language")){
+    const value=cleanText(body.language,12);
+    if(!/^[a-z]{2}(-[A-Z]{2})?$/.test(value))return fail(request,"language harus berupa kode bahasa seperti id atau en.");
+    add("language",value);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"summary")){
+    const value=cleanText(body.summary,3000);
+    if(!value)return fail(request,"summary tidak boleh kosong.");
+    add("summary",value);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"curated_content")){
+    if(typeof body.curated_content!=="string"||body.curated_content.length>50000)return fail(request,"curated_content harus berupa teks maksimal 50.000 karakter.");
+    add("curated_content",body.curated_content);
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"event_date")){
+    if(body.event_date!==null&&!isObject(body.event_date))return fail(request,"event_date harus berupa object tanggal atau null.");
+    add("event_date_json",JSON.stringify(body.event_date));
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"notes"))add("notes",optionalText(body.notes,2000));
+  if(!fields.length)return fail(request,"Tidak ada field dokumen yang dapat diperbarui.");
+  const now=nowIso();
+  fields.push("updated_at=?","version=version+1");
+  values.push(now,documentId);
+  try{
+    await env.KB_DB.batch([
+      env.KB_DB.prepare("UPDATE kb_documents SET "+fields.join(",")+" WHERE document_id=? AND publication_status='draft'").bind(...values),
+      env.KB_DB.prepare("INSERT INTO kb_audit_log (audit_id,actor,action,entity_type,entity_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)")
+        .bind(makeId("KBA-"),"admin","update_draft","document",documentId,JSON.stringify({updated_fields:fields.map(x=>x.split("=")[0])}),now)
+    ]);
+    return response(request,{ok:true,document_id:documentId,updated_fields:fields.map(x=>x.split("=")[0]),version:Number(current.version||1)+1,updated_at:now});
+  }catch{
+    return fail(request,"Perubahan draft gagal disimpan.",409,"update_failed");
+  }
+}
+
 async function reviewDocument(request,env,documentId){
   let body;
   try{body=await request.json();}catch{return fail(request,"Body JSON tidak valid.");}
@@ -480,6 +542,8 @@ export async function handleKnowledgeRequest(request,env,url){
     if(auth.response)return auth.response;
     if(path==="/api/v1/admin/knowledge/import"&&request.method==="POST")return importBatch(request,env);
     if(path==="/api/v1/admin/knowledge/documents"&&request.method==="GET")return adminDocumentList(request,env,url);
+    const docEdit=path.match(/^\\/api\\/v1\\/admin\\/knowledge\\/documents\\/([^/]+)$/);
+    if(docEdit&&request.method==="PATCH")return updateDraftDocument(request,env,decodeURIComponent(docEdit[1]));
     const docReview=path.match(/^\/api\/v1\/admin\/knowledge\/documents\/([^/]+)\/review$/);
     if(docReview&&request.method==="POST")return reviewDocument(request,env,decodeURIComponent(docReview[1]));
     const claimReview=path.match(/^\/api\/v1\/admin\/knowledge\/claims\/([^/]+)\/review$/);
