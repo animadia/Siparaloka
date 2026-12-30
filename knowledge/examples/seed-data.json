@@ -227,10 +227,10 @@
       "document_id": "KBD-000004",
       "title": "Contoh industry_report — data dummy",
       "document_type": "industry_report",
-      "primary_domain": "industry_and_economy",
+      "primary_domain": "education_and_workforce",
       "language": "id",
       "topics": [
-        "industry_and_economy"
+        "education_and_workforce"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -389,10 +389,10 @@
       "document_id": "KBD-000010",
       "title": "Contoh case_study — data dummy",
       "document_type": "case_study",
-      "primary_domain": "works_and_ip",
+      "primary_domain": "studios_and_organizations",
       "language": "id",
       "topics": [
-        "works_and_ip"
+        "studios_and_organizations"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -551,10 +551,10 @@
       "document_id": "KBD-000016",
       "title": "Contoh oral_history — data dummy",
       "document_type": "oral_history",
-      "primary_domain": "history",
+      "primary_domain": "people_and_credits",
       "language": "id",
       "topics": [
-        "history"
+        "people_and_credits"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000004",
@@ -605,10 +605,10 @@
       "document_id": "KBD-000018",
       "title": "Contoh other — data dummy",
       "document_type": "other",
-      "primary_domain": "culture_and_community",
+      "primary_domain": "works_and_ip",
       "language": "id",
       "topics": [
-        "culture_and_community"
+        "works_and_ip"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000006",
