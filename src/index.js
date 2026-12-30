@@ -1,3 +1,4 @@
+import { handleKnowledgeRequest } from "./knowledge.js";
 import { SYSTEM_PROMPT } from "./prompt.js";
 
 const DEFAULT_API = "https://animasipar-api.augies270.workers.dev";
@@ -61,7 +62,7 @@ function responseHeaders(origin, env) {
   if (origin && originAllowed(origin, env)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
-    headers.set("Access-Control-Allow-Headers", "Content-Type");
+    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     headers.set("Access-Control-Max-Age", "86400");
   }
   return headers;
@@ -479,6 +480,9 @@ export default {
         ai_model: String(env.AI_MODEL || DEFAULT_MODEL)
       }, 200, origin, env);
     }
+
+    const knowledgeResponse = await handleKnowledgeRequest(request, env, url);
+    if (knowledgeResponse) return knowledgeResponse;
 
     if (url.pathname !== "/api/ask") {
       return json({ ok: false, error: "Endpoint tidak ditemukan." }, 404, origin, env);
