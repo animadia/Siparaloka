@@ -49,3 +49,17 @@ Do not commit raw animation videos, renders, source project files, Blender files
 GitHub Actions validates structure, required fields, URL formatting, and unique IDs. It does not establish historical truth, source authenticity, or whether a URL actually supports a claim.
 
 Only a human curator can approve a record as verified.
+
+
+## 8. Knowledge Base Phase 0
+
+The rules below apply to the research-oriented Knowledge Base and complement (rather than replace) the archive-entry rules above.
+
+- Keep document verification and publication status separate. A document is eligible for public retrieval only when it is not an example, has `verification_status=verified`, and has `publication_status=published`.
+- Verify claims individually. A verified document does not automatically verify every claim extracted from it; each factual claim must retain one or more source evidence references and a useful locator where available.
+- Opinions, interpretations, forecasts, metrics, and disputed claims must retain their claim type and attribution. Never flatten them into unqualified facts.
+- Quote records must identify the speaker, source, context, original language, and rights status. Keep quotations short and never fabricate or silently rewrite verbatim text.
+- Metric records must include platform, unit, measurement timestamp, source, and methodology. Do not compare unlike platforms or metrics as though they were one scale.
+- Keep publication date, event date, collection time, and last-check time distinct.
+- Seed/example records must use `is_example=true`; examples are never eligible for publication or retrieval, even if a future editor changes their other fields.
+- Schema validation checks structure and references only. It does not prove that the source is authentic or that the evidence actually supports the claim; human review remains mandatory.
