@@ -27,9 +27,7 @@ function typeMatches(value,expected){
 function equal(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function validFormat(value,format){
   if(typeof value!=="string")return false;
-  if(format==="uri"){
-    try{const u=new URL(value);return Boolean(u.protocol&&u.hostname);}catch{return false;}
-  }
+  if(format==="uri")return /^https?:\\/\\/[^\\s/]+/i.test(value);
   if(format==="date")return /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value));
   if(format==="date-time")return /^\d{4}-\d{2}-\d{2}T/.test(value)&&!Number.isNaN(Date.parse(value));
   return true;
