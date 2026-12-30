@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/schemas/source.schema.json",
+  "title": "Siparaloka Knowledge Source",
+  "type": "object",
+  "required": [
+    "source_id",
+    "canonical_url",
+    "title",
+    "publisher",
+    "source_type",
+    "publisher_domain",
+    "language",
+    "published_at",
+    "event_date",
+    "discovered_at",
+    "last_checked_at",
+    "access_status",
+    "rights_status",
+    "allowed_usage",
+    "content_fingerprint",
+    "notes",
+    "is_example"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^KBS-[0-9]{6}$"
+    },
+    "canonical_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 2048
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 250
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "official_primary",
+        "personal_primary",
+        "editorial_secondary",
+        "academic",
+        "community_public",
+        "data_aggregator"
+      ]
+    },
+    "publisher_domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253
+    },
+    "author": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 250
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "event_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "discovered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "access_status": {
+      "type": "string",
+      "enum": [
+        "public",
+        "limited",
+        "login_required",
+        "unavailable"
+      ]
+    },
+    "rights_status": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "metadata_only",
+        "summary_allowed",
+        "short_quote_allowed",
+        "licensed_copy",
+        "restricted"
+      ]
+    },
+    "allowed_usage": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "metadata",
+          "summary",
+          "short_quote",
+          "internal_review"
+        ]
+      }
+    },
+    "content_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
