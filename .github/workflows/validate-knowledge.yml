@@ -1,0 +1,33 @@
+name: Validate Siparaloka Knowledge Base
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "knowledge/**"
+      - "scripts/knowledge/**"
+      - "tests/knowledge.test.js"
+      - "package.json"
+      - ".github/workflows/validate-knowledge.yml"
+  pull_request:
+    paths:
+      - "knowledge/**"
+      - "scripts/knowledge/**"
+      - "tests/knowledge.test.js"
+      - "package.json"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Knowledge Base examples
+        run: npm run validate:knowledge
+      - name: Run tests
+        run: npm test
