@@ -39,6 +39,18 @@ function filmFixture() {
   };
 }
 
+function ipFixture() {
+  return {
+    ip_id: "ip-marbel", ip_name: "Marbel", ip_slug: "marbel",
+    ip_stage: "published", ip_type: "game", ip_category: "interactive",
+    first_release_year: 2010, creator_name: "Educa Studio",
+    owner_organization_name: "Educa Studio", status: "active",
+    description: "IP edukasi dan permainan anak.",
+    verification_status: "verified", publication_status: "published",
+    source_url: "https://example.org/marbel", source_title: "Situs resmi"
+  };
+}
+
 async function mockArchiveFetch(url) {
   const parsed = new URL(url);
   if (parsed.pathname === "/api/v1/films") {
@@ -68,6 +80,12 @@ async function mockArchiveFetch(url) {
     };
     const results = [verified, unverified].filter((item) => item.organization_name.toLowerCase().includes(q));
     return Response.json({ ok: true, count: results.length, results });
+  }
+  if (parsed.pathname === "/api/v1/ips") {
+    const q = (parsed.searchParams.get("q") || "").toLowerCase();
+    const row = ipFixture();
+    const results = !q || [row.ip_name,row.ip_slug,row.creator_name,row.owner_organization_name].some((v) => String(v || "").toLowerCase().includes(q)) ? [row] : [];
+    return Response.json({ ok: true, count: results.length, results, complete: true });
   }
   if (parsed.pathname === "/api/v1/events") {
     return Response.json({
@@ -113,7 +131,22 @@ test("broad overview query loads multiple verified archive categories", async ()
     assert.ok(context.records.some((record) => record.kind === "film"));
     assert.ok(context.records.some((record) => record.kind === "organization"));
     assert.ok(context.records.some((record) => record.kind === "event"));
+    assert.ok(context.records.some((record) => record.kind === "ip"));
     assert.ok(context.records.every((record) => record.verification_status === "verified"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("retrieveArchiveContext includes verified published IP records", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockArchiveFetch;
+  try {
+    const context = await retrieveArchiveContext("Apa yang tercatat tentang IP Marbel?", makeEnv());
+    const record = context.records.find((item) => item.kind === "ip");
+    assert.ok(record);
+    assert.equal(record.id, "ip-marbel");
+    assert.match(record.archive_url, /api\\/v1\\/ips\\/marbel/);
   } finally {
     globalThis.fetch = originalFetch;
   }
