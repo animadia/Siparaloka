@@ -578,10 +578,10 @@
       "document_id": "KBD-000017",
       "title": "Contoh official_statement — data dummy",
       "document_type": "official_statement",
-      "primary_domain": "issues_and_policy",
+      "primary_domain": "culture_and_community",
       "language": "id",
       "topics": [
-        "issues_and_policy"
+        "culture_and_community"
       ],
       "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
       "canonical_source_id": "KBS-000005",
