@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/research/schemas/social-observation.schema.json",
+  "title": "Siparaloka Public Social Observation",
+  "type": "object",
+  "required": [
+    "observation_id",
+    "source_id",
+    "platform",
+    "content_type",
+    "content_url",
+    "published_at",
+    "captured_at",
+    "excerpt_summary",
+    "topics",
+    "evidence_type",
+    "verification_status",
+    "rights_status",
+    "engagement_snapshot",
+    "attribution_policy",
+    "notes"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "pattern": "^KBO-[A-Za-z0-9-]{6,64}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^KBS-[0-9]{6}$"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "threads",
+        "x",
+        "podcast",
+        "forum",
+        "other"
+      ]
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "public_post",
+        "public_reply",
+        "video_comment",
+        "podcast_comment",
+        "reel",
+        "forum_post",
+        "other"
+      ]
+    },
+    "content_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 2048
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "excerpt_summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200,
+      "description": "Original curator paraphrase; do not store full copyrighted or personal text."
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "personal_experience",
+        "opinion",
+        "interpretation",
+        "analysis",
+        "reaction",
+        "public_claim",
+        "editorial_opinion"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "needs_review",
+        "verified",
+        "disputed",
+        "rejected"
+      ]
+    },
+    "rights_status": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "metadata_only",
+        "summary_allowed",
+        "short_quote_allowed",
+        "licensed_copy",
+        "restricted"
+      ]
+    },
+    "engagement_snapshot": {
+      "type": "object",
+      "required": [
+        "likes_count",
+        "replies_count",
+        "shares_count"
+      ],
+      "properties": {
+        "likes_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "replies_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "shares_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "attribution_policy": {
+      "type": "string",
+      "enum": [
+        "public_content_author_not_reproduced_in_this_export",
+        "author_attributed_by_public_handle",
+        "anonymous_aggregation"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    }
+  },
+  "additionalProperties": false
+}

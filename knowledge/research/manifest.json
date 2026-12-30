@@ -1,0 +1,39 @@
+{
+  "archive_name": "Siparaloka Research Archive",
+  "repository": "animadia/Siparaloka",
+  "canonical_storage": "GitHub",
+  "format_version": "1.0",
+  "created_at": "2026-12-31T01:00:00+07:00",
+  "language_policy": "Indonesian-first; preserve original titles and source language metadata",
+  "record_conventions": {
+    "sources": "knowledge/schemas/source.schema.json",
+    "documents": "knowledge/schemas/document.schema.json",
+    "claims": "knowledge/schemas/claim.schema.json",
+    "social_observations": "knowledge/research/schemas/social-observation.schema.json",
+    "jsonl": "One JSON object per line; no outer array"
+  },
+  "review_policy": {
+    "initial_status": "needs_review + draft",
+    "social_observations": "unverified",
+    "public_api_eligible": false,
+    "publish_requires_human_review": true
+  },
+  "source_policy": {
+    "public_sources_only": true,
+    "no_private_messages": true,
+    "no_closed_group_content": true,
+    "no_access_control_bypass": true,
+    "minimize_personal_data": true,
+    "preserve_source_urls": true,
+    "paraphrase_protected_text": true
+  },
+  "latest_batch": {
+    "id": "2026-12-31-initial-scan",
+    "status": "exploratory",
+    "source_count": 16,
+    "document_count": 9,
+    "claim_count": 4,
+    "social_observation_count": 23,
+    "notes": "A first scan, not exhaustive coverage. See batch collection-notes.md."
+  }
+}
