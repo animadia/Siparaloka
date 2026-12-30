@@ -31,3 +31,140 @@ Validator memeriksa struktur sesuai schema, relasi antar-ID, domain/topik, sumbe
 ## Batas Phase 0
 
 Belum ada crawler, penyimpanan D1/R2, indexing, ataupun perubahan endpoint/chat runtime. Phase 0 hanya menetapkan format, tata kelola, contoh, dan pengujian.
+
+## Phase 1 — manual Knowledge Base API
+
+Phase 1 menyediakan intake JSON manual dan API baca publik. Semua dokumen baru **dipaksa menjadi** `needs_review + draft`. Payload tidak dapat mempublikasikan dokumen secara langsung.
+
+### Siapkan secret admin
+
+Buat token acak yang panjang di lingkungan lokal, lalu simpan sebagai Worker secret:
+
+```bash
+openssl rand -hex 32
+npx wrangler@4 secret put KB_ADMIN_TOKEN --config wrangler.jsonc
+```
+
+Saat diminta, tempel token yang baru dibuat ke prompt terminal. Jangan masukkan token ke Git, spreadsheet publik, atau chat. Worker baru menerima tindakan admin setelah secret tersedia.
+
+### Impor JSON manual
+
+Endpoint:
+
+`POST /api/v1/admin/knowledge/import`
+
+Header wajib:
+
+- `Content-Type: application/json`
+- `Authorization: Bearer <KB_ADMIN_TOKEN>`
+
+Contoh struktur minimal:
+
+```json
+{
+  "sources": [
+    {
+      "source_id": "KBS-000101",
+      "canonical_url": "https://contoh.id/artikel",
+      "title": "Judul sumber",
+      "publisher": "Nama penerbit",
+      "source_type": "editorial_secondary",
+      "publisher_domain": "contoh.id",
+      "language": "id",
+      "access_status": "public",
+      "rights_status": "metadata_only",
+      "allowed_usage": ["metadata", "internal_review"]
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "KBT-000101",
+      "slug": "sejarah-animasi",
+      "label": "Sejarah Animasi",
+      "description": "Sejarah dan kronologi animasi.",
+      "domain": "history"
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "KBD-000101",
+      "title": "Judul catatan riset",
+      "document_type": "historical_article",
+      "primary_domain": "history",
+      "language": "id",
+      "topics": ["sejarah-animasi"],
+      "summary": "Ringkasan netral yang ditulis kurator.",
+      "curated_content": "Sintesis asli yang ditulis kurator, bukan salinan artikel sumber.",
+      "canonical_source_id": "KBS-000101",
+      "source_ids": ["KBS-000101"],
+      "related_entities": [],
+      "content_rights": "metadata_and_summary_only"
+    }
+  ],
+  "claims": [],
+  "quotes": [],
+  "metrics": []
+}
+```
+
+Simpan struktur tersebut sebagai file JSON, lalu kirim dengan:
+
+```bash
+curl -X POST "https://siparaloka-ai.augies270.workers.dev/api/v1/admin/knowledge/import" \
+  -H "Authorization: Bearer $KB_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @knowledge-import.json
+```
+
+ID di atas hanya contoh. Gunakan ID permanen yang unik untuk setiap record; respons impor mengembalikan `created_ids` untuk membantu mencatat ID yang dibuat otomatis. Sumber harus berupa URL HTTPS. Hubungan sumber, topik, dokumen, dan klaim divalidasi di database. Jika satu item gagal, seluruh batch dibatalkan.
+
+Batas awal satu batch: maksimal 40 sumber, 30 dokumen, 60 klaim, 30 kutipan, 30 metrik, 40 topik, dan 90 operasi database. Impor yang lebih besar perlu dibagi ke beberapa batch.
+
+### Review dan publikasi
+
+Admin dapat melihat antrean draft:
+
+`GET /api/v1/admin/knowledge/documents?status=draft`
+
+Verifikasi dokumen (wajib nama reviewer dan alasan):
+
+`POST /api/v1/admin/knowledge/documents/KBD-000101/review`
+
+```json
+{
+  "action": "verify",
+  "reviewer": "Nama Kurator",
+  "reason": "Sumber asli dibuka dan ringkasan diperiksa."
+}
+```
+
+Publikasikan secara terpisah setelah verifikasi berhasil:
+
+```json
+{
+  "action": "publish",
+  "reviewer": "Nama Kurator",
+  "reason": "Dokumen siap diakses publik."
+}
+```
+
+Klaim ditinjau terpisah melalui:
+
+`POST /api/v1/admin/knowledge/claims/KBC-000101/review`
+
+Gunakan `action` bernilai `verify`, `dispute`, `reject`, atau `send_back`. Klaim hanya dapat diverifikasi jika memiliki setidaknya satu sumber bukti. Semua keputusan dicatat pada review history dan audit log.
+
+### Baca dan pencarian publik
+
+- `GET /api/v1/knowledge?domain=history&type=historical_article&q=kata-kunci&limit=20`
+- `GET /api/v1/knowledge/KBD-000101`
+
+Endpoint publik hanya mengembalikan dokumen yang berstatus `verified + published`, bukan contoh. Klaim hanya ditampilkan bila status klaimnya juga `verified`.
+
+### Penyimpanan dan hak sumber
+
+D1 menyimpan metadata, ringkasan, klaim, tautan bukti, status review, dan audit. `curated_content` hanya untuk sintesis asli kurator atau konten yang penggunaan ulangnya memang diizinkan. Jangan menempel salinan penuh artikel, PDF, transkrip, atau karya berhak cipta tanpa hak/izin. Penyimpanan file yang diizinkan di R2 akan ditambahkan pada tahap berikutnya.
+
+### Aktivasi Cloudflare
+
+`wrangler.jsonc` sudah mendeklarasikan D1 binding `KB_DB` dengan database `siparaloka-knowledge`. Resource D1 dibuat saat workflow deploy produksi yang dijalankan secara manual. Workflow deploy menerapkan file migrasi setelah deployment dan sebelum pemeriksaan akhir. Tes push reguler tidak melakukan deploy atau migrasi database.
