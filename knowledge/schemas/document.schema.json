@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/schemas/document.schema.json",
+  "title": "Siparaloka Knowledge Document",
+  "type": "object",
+  "required": [
+    "document_id",
+    "title",
+    "document_type",
+    "primary_domain",
+    "language",
+    "topics",
+    "summary",
+    "canonical_source_id",
+    "source_ids",
+    "related_entities",
+    "published_at",
+    "event_date",
+    "collected_at",
+    "last_checked_at",
+    "next_check_at",
+    "verification_status",
+    "publication_status",
+    "content_rights",
+    "version",
+    "notes",
+    "is_example"
+  ],
+  "properties": {
+    "document_id": {
+      "type": "string",
+      "pattern": "^KBD-[0-9]{6}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "document_type": {
+      "type": "string",
+      "enum": [
+        "historical_article",
+        "timeline_entry",
+        "news_article",
+        "industry_report",
+        "academic_research",
+        "interview",
+        "quote",
+        "opinion",
+        "issue_brief",
+        "case_study",
+        "technical_guide",
+        "event_announcement",
+        "award_result",
+        "popularity_snapshot",
+        "glossary_entry",
+        "oral_history",
+        "official_statement",
+        "other"
+      ]
+    },
+    "primary_domain": {
+      "type": "string",
+      "enum": [
+        "history",
+        "works_and_ip",
+        "people_and_credits",
+        "studios_and_organizations",
+        "education_and_workforce",
+        "industry_and_economy",
+        "issues_and_policy",
+        "audience_and_popularity",
+        "festivals_and_awards",
+        "production_and_technology",
+        "interviews_and_quotes",
+        "culture_and_community",
+        "glossary_and_reference",
+        "research_and_reports"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "canonical_source_id": {
+      "type": "string",
+      "pattern": "^KBS-[0-9]{6}$"
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^KBS-[0-9]{6}$"
+      }
+    },
+    "related_entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entity_type",
+          "entity_id",
+          "display_name",
+          "relation"
+        ],
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "film",
+              "ip",
+              "person",
+              "organization",
+              "event",
+              "platform",
+              "other"
+            ]
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "relation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "event_date": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "value",
+        "precision",
+        "end_value",
+        "note"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "day",
+            "month",
+            "year",
+            "range",
+            "approximate",
+            "unknown"
+          ]
+        },
+        "end_value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "next_check_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "needs_review",
+        "verified",
+        "disputed",
+        "rejected"
+      ]
+    },
+    "publication_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    "content_rights": {
+      "type": "string",
+      "enum": [
+        "metadata_and_summary_only",
+        "short_quotes_permitted",
+        "licensed_copy",
+        "external_link_only",
+        "restricted"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
