@@ -16,11 +16,11 @@
   "properties": {
     "claim_id": {
       "type": "string",
-      "pattern": "^KBC-[0-9]{6}$"
+      "pattern": "^KBC-[A-Za-z0-9-]{6,64}$"
     },
     "document_id": {
       "type": "string",
-      "pattern": "^KBD-[0-9]{6}$"
+      "pattern": "^KBD-[A-Za-z0-9-]{6,64}$"
     },
     "claim_type": {
       "type": "string",
