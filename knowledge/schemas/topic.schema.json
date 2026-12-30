@@ -15,7 +15,7 @@
   "properties": {
     "topic_id": {
       "type": "string",
-      "pattern": "^KBT-[0-9]{6}$"
+      "pattern": "^KBT-[A-Za-z0-9-]{6,64}$"
     },
     "slug": {
       "type": "string",
