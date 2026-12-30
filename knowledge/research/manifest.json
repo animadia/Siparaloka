@@ -28,12 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-arc-unite-oral-history",
+    "id": "2026-12-31-animation-government-ip-risk",
     "status": "exploratory",
-    "source_count": 35,
-    "document_count": 12,
-    "claim_count": 14,
-    "quote_count": 24,
-    "notes": "ARC-UNITE oral histories, FFI/Animania/IAM festival materials and a multi-perspective Nussa IP case dossier. All records remain draft/needs_review; not imported into D1."
+    "source_count": 8,
+    "document_count": 3,
+    "claim_count": 13,
+    "quote_count": 6,
+    "notes": "ARC-UNITE discussion of government and IP investment risk, Manimonki case, official government support examples and 2026 policy/data context. All records remain draft/needs_review; not imported into D1."
   }
 }
