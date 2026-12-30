@@ -24,7 +24,7 @@
   "properties": {
     "metric_id": {
       "type": "string",
-      "pattern": "^KBM-[0-9]{6}$"
+      "pattern": "^KBM-[A-Za-z0-9-]{6,64}$"
     },
     "entity_type": {
       "type": "string",
@@ -89,7 +89,7 @@
     },
     "source_id": {
       "type": "string",
-      "pattern": "^KBS-[0-9]{6}$"
+      "pattern": "^KBS-[A-Za-z0-9-]{6,64}$"
     },
     "methodology": {
       "type": "string",
