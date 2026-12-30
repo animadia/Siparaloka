@@ -64,7 +64,7 @@ jobs:
             database_id="$(echo "$created" | jq -r '.result.uuid')"
           fi
           test -n "$database_id"
-          jq --arg id "$database_id" '(.d1_databases[] | select(.binding == "KB_DB").database_id) = $id' wrangler.jsonc > "$RUNNER_TEMP/wrangler.jsonc"
+          jq --arg id "$database_id" '.d1_databases |= map(if .binding == "KB_DB" then .database_id = $id else . end)' wrangler.jsonc > "$RUNNER_TEMP/wrangler.jsonc"
           mv "$RUNNER_TEMP/wrangler.jsonc" wrangler.jsonc
           echo "Knowledge Base D1 database is ready."
 
