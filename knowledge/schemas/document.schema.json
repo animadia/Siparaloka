@@ -29,7 +29,7 @@
   "properties": {
     "document_id": {
       "type": "string",
-      "pattern": "^KBD-[0-9]{6}$"
+      "pattern": "^KBD-[A-Za-z0-9-]{6,64}$"
     },
     "title": {
       "type": "string",
@@ -98,7 +98,7 @@
     },
     "canonical_source_id": {
       "type": "string",
-      "pattern": "^KBS-[0-9]{6}$"
+      "pattern": "^KBS-[A-Za-z0-9-]{6,64}$"
     },
     "source_ids": {
       "type": "array",
