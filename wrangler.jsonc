@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "siparaloka-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "vars": {
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "ANIMASIPAR_API": "https://animasipar-api.augies270.workers.dev",
+    "CORS_ORIGINS": "https://animasipar.augies270.workers.dev"
+  }
+}
