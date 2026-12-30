@@ -1,0 +1,18 @@
+{
+  "id": "IAA-9002",
+  "title": "DUMMY - Animasi Uji Dua",
+  "year": null,
+  "format": "lainnya",
+  "origin_type": "tidak_diketahui",
+  "synopsis": "Contoh data kedua untuk pengujian validasi JSON.",
+  "credits": [],
+  "source_url": "https://example.com/dummy-archive-record-002",
+  "additional_source_urls": [],
+  "verification_status": "needs_review",
+  "tags": [
+    "dummy",
+    "testing"
+  ],
+  "notes": "CONTOH DUMMY. Sengaja tidak memiliki data produksi nyata.",
+  "is_example": true
+}
