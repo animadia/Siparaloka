@@ -26,7 +26,7 @@ def load_schema():
         raise
 
 
-def validate_folder(folder, expected_example, seen_ids, errors):
+def validate_folder(folder, expected_example, seen_ids, errors, validator):
     records = []
 
     if not folder.exists():
@@ -105,18 +105,20 @@ production_records = validate_folder(
     METADATA_DIR,
     expected_example=False,
     seen_ids=seen_ids,
-    errors=errors
+    errors=errors,
+    validator=validator
 )
 
 example_records = validate_folder(
     EXAMPLES_DIR,
     expected_example=True,
     seen_ids=seen_ids,
-    errors=errors
+    errors=errors,
+    validator=validator
 )
 
 if errors:
-    print("\\nVALIDATION FAILED\\n")
+    print("\nVALIDATION FAILED\n")
     for error in errors:
         print(f"- {error}")
     sys.exit(1)
@@ -182,11 +184,11 @@ index_data = {
 
 OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-with OUTPUT_PATH.open("w", encoding="utf-8", newline="\\n") as handle:
+with OUTPUT_PATH.open("w", encoding="utf-8", newline="\n") as handle:
     json.dump(index_data, handle, ensure_ascii=False, indent=2)
-    handle.write("\\n")
+    handle.write("\n")
 
-print("\\nARCHIVE BUILD SUCCESSFUL")
+print("\nARCHIVE BUILD SUCCESSFUL")
 print(f"Validated production records: {len(production_records)}")
 print(f"Verified records indexed: {len(index_records)}")
 print(
