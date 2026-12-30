@@ -259,6 +259,11 @@
     },
     "is_example": {
       "type": "boolean"
+    },
+    "curated_content": {
+      "type": "string",
+      "maxLength": 50000,
+      "description": "Original curator-authored synthesis or licensed text only; do not paste protected source material without permission."
     }
   },
   "additionalProperties": false
