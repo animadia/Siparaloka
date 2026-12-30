@@ -38,14 +38,14 @@ Phase 1 menyediakan intake JSON manual dan API baca publik. Semua dokumen baru *
 
 ### Siapkan secret admin
 
-Buat token acak yang panjang di lingkungan lokal, lalu simpan sebagai Worker secret:
+Worker harus sudah dibuat melalui deploy pertama. Setelah itu, buat token acak panjang di lingkungan lokal dan simpan sebagai Worker secret:
 
 ```bash
 openssl rand -hex 32
 npx wrangler@4 secret put KB_ADMIN_TOKEN --config wrangler.jsonc
 ```
 
-Saat diminta, tempel token yang baru dibuat ke prompt terminal. Jangan masukkan token ke Git, spreadsheet publik, atau chat. Worker baru menerima tindakan admin setelah secret tersedia.
+Saat diminta, tempel token ke prompt terminal. Jangan masukkan token ke Git, spreadsheet publik, atau chat. Alternatifnya, buat secret bernama `KB_ADMIN_TOKEN` melalui Cloudflare Dashboard pada pengaturan Worker. Endpoint admin baru aktif setelah secret tersedia.
 
 ### Impor JSON manual
 
