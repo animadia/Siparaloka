@@ -18,7 +18,7 @@ const STOP_WORDS = new Set([
   "indonesia","animasi","film","karya","video","studio","animator","animatornya",
   "sutradara","director","pembuat","pembuatnya","produser","produksi",
   "komunitas","kampus","sekolah","festival","acara","event","organisasi",
-  "yangmana","dalam","tahun","semua","all","archive","arsipnya","sejarah","perjalanan","perkembangan","gambaran","ringkasan","overview","history","journey","evolusi"
+  "yangmana","dalam","tahun","semua","all","archive","arsipnya","sejarah","perjalanan","perkembangan","gambaran","ringkasan","overview","history","journey","evolusi","tercatat","terus","sutradaranya","kreatornya","animatornya","produsernya","karyanya","filmnya","studio-nya","tersebut","lanjut","selanjutnya"
 ]);
 
 function normalise(value) {
@@ -368,13 +368,16 @@ function sourceList(records) {
   }));
 }
 
-async function answerWithAI(message, records, env) {
+async function answerWithAI(message, records, env, previousQuestions = []) {
   const model = String(env.AI_MODEL || DEFAULT_MODEL);
   const prompt = [
-    "Pertanyaan pengguna:",
+    "Pertanyaan pengguna saat ini:",
     message,
     "",
-    "Konteks arsip AnimaSipar (JSON). Gunakan hanya record ini:",
+    "Pertanyaan pengguna sebelumnya (hanya untuk memahami rujukan/pronomina; bukan bukti fakta):",
+    previousQuestions.length ? previousQuestions.join("\\n") : "Tidak ada.",
+    "",
+    "Konteks arsip AnimaSipar (JSON). Gunakan hanya record ini sebagai bukti:",
     JSON.stringify(records)
   ].join("\n");
 
@@ -453,13 +456,22 @@ export default {
       return json({ ok: false, error: `Pertanyaan maksimal ${MAX_MESSAGE_LENGTH} karakter.` }, 400, origin, env);
     }
 
+    const previousQuestions = Array.isArray(body.history)
+      ? body.history
+          .filter((item) => item && item.role === "user" && typeof item.content === "string")
+          .map((item) => item.content.trim().slice(0, 300))
+          .filter((item) => item && item !== message)
+          .slice(-3)
+      : [];
+    const retrievalMessage = [...previousQuestions, message].join(" ").slice(0, 1600);
+
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ ok: false, error: "Layanan AI belum dikonfigurasi di Siparaloka." }, 503, origin, env);
     }
 
     let context;
     try {
-      context = await retrieveArchiveContext(message, env);
+      context = await retrieveArchiveContext(retrievalMessage, env);
     } catch {
       return json({ ok: false, error: "Sumber arsip sedang tidak bisa diakses. Coba lagi nanti." }, 502, origin, env);
     }
@@ -478,7 +490,7 @@ export default {
     }
 
     try {
-      const answer = await answerWithAI(message, context.records, env);
+      const answer = await answerWithAI(message, context.records, env, previousQuestions);
       if (!answer) {
         return json({ ok: false, error: "Model AI tidak menghasilkan jawaban." }, 502, origin, env);
       }
@@ -489,7 +501,7 @@ export default {
         meta: {
           records_used: context.records.length,
           query_terms: context.query_terms,
-          source_warnings: context.failures.map((item) => item.source)
+          source_warnings: context.failures.map((item) => item.source),\n          followup_context_used: previousQuestions.length > 0
         }
       }, 200, origin, env);
     } catch {
