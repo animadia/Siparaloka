@@ -158,7 +158,7 @@ async function publicList(request,env,url){
   const type=cleanText(url.searchParams.get("type"),80);
   if(q){
     where.push("(d.title LIKE ? OR d.summary LIKE ? OR d.curated_content LIKE ?)");
-    const needle="%"+q.replace(/[%_\\]/g,"\\$&")+"%";
+    const needle="%"+q+"%";
     params.push(needle,needle,needle);
   }
   if(domain&&DOMAINS.has(domain)){where.push("d.primary_domain=?");params.push(domain);}
@@ -221,8 +221,10 @@ function insert(sql,values){return {sql,values};}
 function prepared(db,item){return db.prepare(item.sql).bind(...item.values);}
 
 async function importBatch(request,env){
+  const contentType=request.headers.get("Content-Type")||"";
+  if(!contentType.toLowerCase().includes("application/json"))return fail(request,"Impor harus dikirim sebagai application/json.",415,"unsupported_media_type");
   const raw=await request.text();
-  if(raw.length>MAX_BODY_BYTES)return fail(request,"Ukuran impor melebihi batas 750 KB.",413,"payload_too_large");
+  if(new TextEncoder().encode(raw).length>MAX_BODY_BYTES)return fail(request,"Ukuran impor melebihi batas 750 KB.",413,"payload_too_large");
   let payload;
   try{payload=JSON.parse(raw);}catch{return fail(request,"Format JSON impor tidak valid.");}
   if(!isObject(payload))return fail(request,"Body impor harus berupa object JSON.");
