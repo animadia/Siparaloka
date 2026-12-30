@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev --remote",
     "test": "node --test",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "validate:knowledge": "node scripts/knowledge/validate.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
