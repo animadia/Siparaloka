@@ -154,7 +154,37 @@ test("chat endpoint returns grounded answer and server-generated citations", asy
   }
 });
 
-test("unknown archive query returns the required no-data answer without calling AI", async () => {
+
+test("follow-up question reuses the previous user query for archive retrieval", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockArchiveFetch;
+  let promptText = "";
+  try {
+    const response = await worker.fetch(
+      request("/api/ask", {
+        method: "POST",
+        body: {
+          message: "Siapa sutradaranya?",
+          history: [{ role: "user", content: "Apa yang tercatat tentang Adit Sopo Jarwo?" }]
+        }
+      }),
+      makeEnv({
+        run: async (_model, input) => {
+          promptText = input.messages[1].content;
+          return { response: "Tidak ada kredit sutradara yang tercatat pada data yang diberikan." };
+        }
+      })
+    );
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.sources[0].id, "film-adit");
+    assert.match(promptText, /Adit Sopo Jarwo/);
+    assert.equal(body.meta.followup_context_used, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+\ntest("unknown archive query returns the required no-data answer without calling AI", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     const parsed = new URL(url);
