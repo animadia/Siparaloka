@@ -178,6 +178,33 @@ Endpoint publik hanya mengembalikan dokumen yang berstatus `verified + published
 
 D1 menyimpan metadata, ringkasan, klaim, tautan bukti, status review, dan audit. `curated_content` hanya untuk sintesis asli kurator atau konten yang penggunaan ulangnya memang diizinkan. Jangan menempel salinan penuh artikel, PDF, transkrip, atau karya berhak cipta tanpa hak/izin. Penyimpanan file yang diizinkan di R2 akan ditambahkan pada tahap berikutnya.
 
+
+### Koneksi Admin AnimaSipar
+
+UI Admin tidak memanggil Siparaloka secara langsung. Browser mengirim permintaan ke AnimaSipar API menggunakan sesi admin yang sudah ada; API Worker meneruskan permintaan memakai secret server-to-server. Secret ini tidak boleh dimasukkan ke HTML, JavaScript publik, atau localStorage.
+
+Sesudah deploy pertama Siparaloka AI Worker dan setelah D1 berhasil dibuat:
+
+1. Buat satu token acak panjang di komputer lokal: `openssl rand -hex 32`.
+2. Simpan nilai token yang sama sebagai secret `KB_ADMIN_TOKEN` pada Worker Siparaloka:
+
+   ```bash
+   npx wrangler@4 secret put KB_ADMIN_TOKEN --config wrangler.jsonc
+   ```
+
+3. Simpan nilai token yang sama sebagai secret `SIPARALOKA_KB_ADMIN_TOKEN` pada Worker API AnimaSipar:
+
+   ```bash
+   cd api
+   npx wrangler@4 secret put SIPARALOKA_KB_ADMIN_TOKEN --config wrangler.jsonc
+   ```
+
+Jalankan perintah kedua dari repositori `animadia/animadia`. Jangan menaruh token pada file konfigurasi atau commit. Workflow Deploy AnimaSipar API akan menerbitkan proxy setelah file API berubah; secret tetap tersimpan di Cloudflare.
+
+GitHub Actions secret `CLOUDFLARE_API_TOKEN` untuk workflow deploy Siparaloka harus memiliki izin Cloudflare Workers Scripts: Edit serta D1: Read dan D1: Edit pada account yang digunakan. Workflow mencari database bernama `siparaloka-knowledge`, membuatnya hanya bila belum ada, mengisi `database_id` di konfigurasi sementara job, deploy Worker, lalu menjalankan migrasi D1.
+
+Setelah kedua secret tersedia dan kedua Worker sudah terdeploy, buka Admin AnimaSipar → **Knowledge Center**. Bila proxy belum dikonfigurasi, Admin menampilkan pesan 503 tanpa mengekspos token.
+
 ### Aktivasi Cloudflare
 
 `wrangler.jsonc` sudah mendeklarasikan D1 binding `KB_DB` dengan database `siparaloka-knowledge`. Resource D1 dibuat saat workflow deploy produksi yang dijalankan secara manual. Workflow deploy menerapkan file migrasi setelah deployment dan sebelum pemeriksaan akhir. Tes push reguler tidak melakukan deploy atau migrasi database.
