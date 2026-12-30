@@ -4,7 +4,7 @@
 This batch extends the first exploratory scan with long-form public sources: 16 ARC-UNITE videos, an official Festival Film Indonesia podcast, FFI-era commentary, Animania 2026 and Indonesia Animation Market 2026 materials, and public reporting/statements concerning the Nussa IP dispute.
 
 ## Collection totals
-- 36 sources (KBS-000017 through KBS-000052)
+- 35 sources (KBS-000017 through KBS-000050, plus KBS-000052; one duplicate URL record removed)
 - 12 curated documents (KBD-000010 through KBD-000021)
 - 14 atomic claims (KBC-000005 through KBC-000018)
 - 24 short attributed quote records (KBQ-000001 through KBQ-000024)
