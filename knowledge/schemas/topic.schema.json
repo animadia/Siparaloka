@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/schemas/topic.schema.json",
+  "title": "Siparaloka Knowledge Topic",
+  "type": "object",
+  "required": [
+    "topic_id",
+    "slug",
+    "label",
+    "description",
+    "domain",
+    "parent_slug",
+    "is_example"
+  ],
+  "properties": {
+    "topic_id": {
+      "type": "string",
+      "pattern": "^KBT-[0-9]{6}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "history",
+        "works_and_ip",
+        "people_and_credits",
+        "studios_and_organizations",
+        "education_and_workforce",
+        "industry_and_economy",
+        "issues_and_policy",
+        "audience_and_popularity",
+        "festivals_and_awards",
+        "production_and_technology",
+        "interviews_and_quotes",
+        "culture_and_community",
+        "glossary_and_reference",
+        "research_and_reports"
+      ]
+    },
+    "parent_slug": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
