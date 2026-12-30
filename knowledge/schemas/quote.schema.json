@@ -22,15 +22,15 @@
   "properties": {
     "quote_id": {
       "type": "string",
-      "pattern": "^KBQ-[0-9]{6}$"
+      "pattern": "^KBQ-[A-Za-z0-9-]{6,64}$"
     },
     "document_id": {
       "type": "string",
-      "pattern": "^KBD-[0-9]{6}$"
+      "pattern": "^KBD-[A-Za-z0-9-]{6,64}$"
     },
     "source_id": {
       "type": "string",
-      "pattern": "^KBS-[0-9]{6}$"
+      "pattern": "^KBS-[A-Za-z0-9-]{6,64}$"
     },
     "speaker_name": {
       "type": "string",
