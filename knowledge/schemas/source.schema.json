@@ -25,7 +25,7 @@
   "properties": {
     "source_id": {
       "type": "string",
-      "pattern": "^KBS-[0-9]{6}$"
+      "pattern": "^KBS-[A-Za-z0-9-]{6,64}$"
     },
     "canonical_url": {
       "type": "string",
