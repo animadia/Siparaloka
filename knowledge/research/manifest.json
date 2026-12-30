@@ -28,11 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-policy-financing-irene-umar",
+    "id": "2026-12-31-ainaki-history-threads-voices",
     "status": "exploratory",
-    "source_count": 9,
+    "source_count": 82,
     "document_count": 2,
-    "claim_count": 9,
-    "notes": "Legal financing distinction for animation IP, Malaysia comparison, and balanced dossier on Irene Umar/Web3 gaming and public criticism. Draft/needs_review; GitHub only."
+    "claim_count": 10,
+    "social_observation_count": 80,
+    "notes": "Historical AINAKI public Instagram feed and curated Threads voices. Selected 72 timeline posts from June-November 2026 plus 8 Threads posts and 2 profiles. Public share link resolved; keyword search limitations disclosed. Draft/needs_review only."
   }
 }
