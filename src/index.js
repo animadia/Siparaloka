@@ -346,8 +346,9 @@ export async function retrieveArchiveContext(message, env) {
   }
 
   if (!broadOverview && shouldSearchIps(message)) {
-    if (searchTerms.length) {
-      for (const term of searchTerms) {
+    const ipTerms = searchTerms.filter((term) => !["ip","intellectual","property","kekayaan","intelektual","properti","karakter","franchise","waralaba","serial","game","gim"].includes(term));
+    if (ipTerms.length) {
+      for (const term of ipTerms) {
         const params = new URLSearchParams({ q: term, limit: "60" });
         jobs.push(
           fetchJson(`${apiBase}/api/v1/ips?${params}`)
