@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/schema/entry.schema.json",
+  "title": "Siparaloka Animation Archive Entry",
+  "description": "Canonical schema for one Indonesian animation archive record.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "year",
+    "format",
+    "origin_type",
+    "credits",
+    "source_url",
+    "verification_status",
+    "notes",
+    "is_example"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^IAA-[0-9]{4,}$",
+      "description": "Permanent archive identifier. Never recycle an ID."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "year": {
+      "type": ["integer", "null"],
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "film_pendek",
+        "serial",
+        "film_panjang",
+        "iklan",
+        "video_musik",
+        "animasi_eksperimental",
+        "cinematic_game",
+        "lainnya"
+      ]
+    },
+    "origin_type": {
+      "type": "string",
+      "enum": [
+        "studio_komersial",
+        "independen",
+        "kampus",
+        "smk",
+        "komunitas",
+        "kolaborasi",
+        "tidak_diketahui"
+      ]
+    },
+    "synopsis": {
+      "type": ["string", "null"]
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "source_url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organization": {
+            "type": ["string", "null"]
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "additional_source_urls": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://"
+      }
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "unverified",
+        "needs_review"
+      ]
+    },
+    "verified_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification_status": {
+            "const": "verified"
+          }
+        },
+        "required": ["verification_status"]
+      },
+      "then": {
+        "required": [
+          "verified_on",
+          "verified_by"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}
