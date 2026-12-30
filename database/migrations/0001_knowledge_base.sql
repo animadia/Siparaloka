@@ -1,7 +1,5 @@
 -- Siparaloka Knowledge Base Phase 1
 -- Canonical metadata stays in D1; source files are stored only when rights permit.
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS kb_sources (
   source_id TEXT PRIMARY KEY,
   canonical_url TEXT NOT NULL UNIQUE,
