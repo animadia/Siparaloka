@@ -47,13 +47,16 @@ test("quote schema requires an attributed speaker and short text",()=>{
   assert.ok(errors.some(x=>x.includes("speaker_name")));
   assert.ok(errors.some(x=>x.includes("quote_text")));
 });
-test("metric snapshot requires valid source and measurement date",()=>{
+test("metric schema rejects an invalid measurement date",()=>{
   const invalid=clone(seed.metrics[0]);
   invalid.measured_at="not-a-date";
-  invalid.source_id="KBS-999999";
   const errors=validateCollectionRecord("metrics",invalid);
   assert.ok(errors.some(x=>x.includes("date-time")));
-  assert.ok(errors.some(x=>x.includes("source_id")));
+});
+test("metric references must point to an existing source",()=>{
+  const invalid=clone(seed);
+  invalid.metrics[0].source_id="KBS-999999";
+  assert.ok(validateDataset(invalid).some(x=>x.includes("source 'KBS-999999' tidak ditemukan")));
 });
 test("only verified published non-example claims can be exposed",()=>{
   const document={...seed.documents[0],is_example:false,verification_status:"verified",publication_status:"published"};
