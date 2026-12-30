@@ -30,10 +30,10 @@
   "latest_batch": {
     "id": "2026-12-31-ainaki-history-threads-voices",
     "status": "exploratory",
-    "source_count": 82,
+    "source_count": 94,
     "document_count": 2,
     "claim_count": 10,
-    "social_observation_count": 80,
-    "notes": "Historical AINAKI public Instagram feed and curated Threads voices. Selected 72 timeline posts from June-November 2026 plus 8 Threads posts and 2 profiles. Public share link resolved; keyword search limitations disclosed. Draft/needs_review only."
+    "social_observation_count": 92,
+    "notes": "Historical AINAKI public Instagram feed and curated Threads voices. Selected 72 timeline posts from June-November 2026 plus 8 Threads posts and 2 profiles. Public share link resolved; keyword search limitations disclosed. Draft/needs_review only. Extended historical AINAKI feed sample to 27 May 2026 with 12 additional posts."
   }
 }

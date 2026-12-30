@@ -31,3 +31,10 @@ Threads post DNIriGtSkrS is a meme/reaction about Merah Putih: One for All. Comm
 - Instagram pagination can include partner reposts. A post in the AINAKI feed is not always a statement authored by AINAKI.
 - Threads keyword search was empty; public individual post URLs worked. Replies were sampled, not necessarily complete.
 - All records remain needs_review/draft and are stored in GitHub only, not imported into D1.
+
+
+## Additional historical page: 27 May–8 June 2026
+
+An additional 12 post items were retrieved from the next chronological feed page. This extends the captured public feed window to 27 May 2026. Themes include Garuda di Dadaku's gala premiere and nomination, more than 10 studios and 500+ creative workers reported in its collaboration, AKTIF Unreal Engine training for 25 participants, IndonesianaTV exhibition/distribution, and the MMAJ community booth. One item was authored by @ekraf.ri rather than @ainaki_indonesia and is explicitly attributed to the ministry partner, not AINAKI. Another post is a partner repost for free 3D animation training.
+
+This is still a sampled page, not a complete historical account archive. The next pagination cursor returned by the feed provider was inconsistent when replayed, returning the newest page; therefore, further historical traversal should pause until a fresh cursor is recovered rather than risk duplicating/mis-ordering posts.
