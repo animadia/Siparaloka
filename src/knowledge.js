@@ -369,15 +369,33 @@ async function importBatch(request,env){
 async function adminDocumentList(request,env,url){
   const status=cleanText(url.searchParams.get("status"),20);
   const allowed=new Set(["draft","published","archived"]);
+  const q=cleanText(url.searchParams.get("q"),120);
+  const domain=cleanText(url.searchParams.get("domain"),80);
+  const verification=cleanText(url.searchParams.get("verification"),30);
   const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"50",10)||50));
+  const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
+  const where=[];
+  const values=[];
+  if(allowed.has(status)){where.push("d.publication_status=?");values.push(status);}
+  if(VERIFICATION.has(verification)){where.push("d.verification_status=?");values.push(verification);}
+  if(DOMAINS.has(domain)){where.push("d.primary_domain=?");values.push(domain);}
+  if(q){
+    where.push("(d.title LIKE ? OR d.summary LIKE ? OR d.curated_content LIKE ? OR d.document_id LIKE ?)");
+    const needle="%"+q+"%";
+    values.push(needle,needle,needle,needle);
+  }
   try{
-    let sql="SELECT d.*,s.title AS source_title,s.canonical_url AS source_url,s.publisher AS source_publisher FROM kb_documents d JOIN kb_sources s ON s.source_id=d.canonical_source_id";
-    const values=[];
-    if(allowed.has(status)){sql+=" WHERE d.publication_status=?";values.push(status);}
-    sql+=" ORDER BY d.updated_at DESC LIMIT ?";
-    values.push(limit);
-    const result=await env.KB_DB.prepare(sql).bind(...values).all();
-    return response(request,{ok:true,count:(result.results||[]).length,results:result.results||[]});
+    const from=" FROM kb_documents d JOIN kb_sources s ON s.source_id=d.canonical_source_id";
+    const whereSql=where.length?" WHERE "+where.join(" AND "):"";
+    const count=await env.KB_DB.prepare("SELECT COUNT(*) AS total"+from+whereSql).bind(...values).first();
+    const rows=await env.KB_DB.prepare(
+      "SELECT d.*,s.title AS source_title,s.canonical_url AS source_url,s.publisher AS source_publisher"+
+      from+whereSql+" ORDER BY d.updated_at DESC,d.document_id ASC LIMIT ? OFFSET ?"
+    ).bind(...values,limit,offset).all();
+    return response(request,{
+      ok:true,count:(rows.results||[]).length,total:Number(count?.total||0),
+      limit,offset,results:rows.results||[]
+    });
   }catch(error){
     return fail(request,"Knowledge Base belum siap. Pastikan migrasi D1 sudah diterapkan.",503,"knowledge_database_not_ready");
   }
