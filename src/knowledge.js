@@ -542,7 +542,7 @@ export async function handleKnowledgeRequest(request,env,url){
     if(auth.response)return auth.response;
     if(path==="/api/v1/admin/knowledge/import"&&request.method==="POST")return importBatch(request,env);
     if(path==="/api/v1/admin/knowledge/documents"&&request.method==="GET")return adminDocumentList(request,env,url);
-    const docEdit=path.match(/^\\/api\\/v1\\/admin\\/knowledge\\/documents\\/([^/]+)$/);
+    const docEdit=path.match(/^\/api\/v1\/admin\/knowledge\/documents\/([^/]+)$/);
     if(docEdit&&request.method==="PATCH")return updateDraftDocument(request,env,decodeURIComponent(docEdit[1]));
     const docReview=path.match(/^\/api\/v1\/admin\/knowledge\/documents\/([^/]+)\/review$/);
     if(docReview&&request.method==="POST")return reviewDocument(request,env,decodeURIComponent(docReview[1]));
