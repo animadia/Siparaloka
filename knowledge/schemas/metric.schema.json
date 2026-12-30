@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/animadia/Siparaloka/blob/main/knowledge/schemas/metric.schema.json",
+  "title": "Siparaloka Metric Snapshot",
+  "type": "object",
+  "required": [
+    "metric_id",
+    "entity_type",
+    "entity_id",
+    "entity_label",
+    "metric_name",
+    "value",
+    "unit",
+    "platform",
+    "period_start",
+    "period_end",
+    "measured_at",
+    "source_id",
+    "methodology",
+    "comparability_note",
+    "verification_status",
+    "is_example"
+  ],
+  "properties": {
+    "metric_id": {
+      "type": "string",
+      "pattern": "^KBM-[0-9]{6}$"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "film",
+        "ip",
+        "person",
+        "organization",
+        "event",
+        "community",
+        "other"
+      ]
+    },
+    "entity_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "entity_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 250
+    },
+    "metric_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "period_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "period_end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^KBS-[0-9]{6}$"
+    },
+    "methodology": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "comparability_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "needs_review",
+        "verified",
+        "disputed",
+        "rejected"
+      ]
+    },
+    "is_example": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
