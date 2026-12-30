@@ -1,0 +1,896 @@
+{
+  "dataset_version": "1.0.0",
+  "notice": "SELURUH RECORD DI FILE INI ADALAH DUMMY. BUKAN DATA FAKTUAL DAN TIDAK BOLEH DIPUBLIKASIKAN ATAU DIINDEKS.",
+  "sources": [
+    {
+      "source_id": "KBS-000001",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-1",
+      "title": "Contoh sumber primer-resmi (data dummy)",
+      "publisher": "Penerbit Contoh 1",
+      "source_type": "official_primary",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    },
+    {
+      "source_id": "KBS-000002",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-2",
+      "title": "Contoh sumber primer-personal (data dummy)",
+      "publisher": "Penerbit Contoh 2",
+      "source_type": "personal_primary",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    },
+    {
+      "source_id": "KBS-000003",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-3",
+      "title": "Contoh sumber sekunder-editorial (data dummy)",
+      "publisher": "Penerbit Contoh 3",
+      "source_type": "editorial_secondary",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    },
+    {
+      "source_id": "KBS-000004",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-4",
+      "title": "Contoh sumber akademik (data dummy)",
+      "publisher": "Penerbit Contoh 4",
+      "source_type": "academic",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    },
+    {
+      "source_id": "KBS-000005",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-5",
+      "title": "Contoh sumber komunitas-publik (data dummy)",
+      "publisher": "Penerbit Contoh 5",
+      "source_type": "community_public",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    },
+    {
+      "source_id": "KBS-000006",
+      "canonical_url": "https://example.org/siparaloka/dummy-source-6",
+      "title": "Contoh sumber agregator-data (data dummy)",
+      "publisher": "Penerbit Contoh 6",
+      "source_type": "data_aggregator",
+      "publisher_domain": "example.org",
+      "author": null,
+      "language": "id",
+      "published_at": null,
+      "event_date": null,
+      "discovered_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "access_status": "public",
+      "rights_status": "unknown",
+      "allowed_usage": [
+        "metadata",
+        "internal_review"
+      ],
+      "content_fingerprint": null,
+      "notes": "Sumber ilustratif untuk pengujian skema. Bukan sumber faktual.",
+      "is_example": true
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "KBD-000001",
+      "title": "Contoh historical_article — data dummy",
+      "document_type": "historical_article",
+      "primary_domain": "history",
+      "language": "id",
+      "topics": [
+        "history"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000001",
+      "source_ids": [
+        "KBS-000001"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000002",
+      "title": "Contoh timeline_entry — data dummy",
+      "document_type": "timeline_entry",
+      "primary_domain": "history",
+      "language": "id",
+      "topics": [
+        "history"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000002",
+      "source_ids": [
+        "KBS-000002"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000003",
+      "title": "Contoh news_article — data dummy",
+      "document_type": "news_article",
+      "primary_domain": "industry_and_economy",
+      "language": "id",
+      "topics": [
+        "industry_and_economy"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000003",
+      "source_ids": [
+        "KBS-000003"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000004",
+      "title": "Contoh industry_report — data dummy",
+      "document_type": "industry_report",
+      "primary_domain": "industry_and_economy",
+      "language": "id",
+      "topics": [
+        "industry_and_economy"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000004",
+      "source_ids": [
+        "KBS-000004"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000005",
+      "title": "Contoh academic_research — data dummy",
+      "document_type": "academic_research",
+      "primary_domain": "research_and_reports",
+      "language": "id",
+      "topics": [
+        "research_and_reports"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000005",
+      "source_ids": [
+        "KBS-000005"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000006",
+      "title": "Contoh interview — data dummy",
+      "document_type": "interview",
+      "primary_domain": "interviews_and_quotes",
+      "language": "id",
+      "topics": [
+        "interviews_and_quotes"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000006",
+      "source_ids": [
+        "KBS-000006"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000007",
+      "title": "Contoh quote — data dummy",
+      "document_type": "quote",
+      "primary_domain": "interviews_and_quotes",
+      "language": "id",
+      "topics": [
+        "interviews_and_quotes"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000001",
+      "source_ids": [
+        "KBS-000001"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000008",
+      "title": "Contoh opinion — data dummy",
+      "document_type": "opinion",
+      "primary_domain": "issues_and_policy",
+      "language": "id",
+      "topics": [
+        "issues_and_policy"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000002",
+      "source_ids": [
+        "KBS-000002"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000009",
+      "title": "Contoh issue_brief — data dummy",
+      "document_type": "issue_brief",
+      "primary_domain": "issues_and_policy",
+      "language": "id",
+      "topics": [
+        "issues_and_policy"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000003",
+      "source_ids": [
+        "KBS-000003"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000010",
+      "title": "Contoh case_study — data dummy",
+      "document_type": "case_study",
+      "primary_domain": "works_and_ip",
+      "language": "id",
+      "topics": [
+        "works_and_ip"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000004",
+      "source_ids": [
+        "KBS-000004"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000011",
+      "title": "Contoh technical_guide — data dummy",
+      "document_type": "technical_guide",
+      "primary_domain": "production_and_technology",
+      "language": "id",
+      "topics": [
+        "production_and_technology"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000005",
+      "source_ids": [
+        "KBS-000005"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000012",
+      "title": "Contoh event_announcement — data dummy",
+      "document_type": "event_announcement",
+      "primary_domain": "festivals_and_awards",
+      "language": "id",
+      "topics": [
+        "festivals_and_awards"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000006",
+      "source_ids": [
+        "KBS-000006"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000013",
+      "title": "Contoh award_result — data dummy",
+      "document_type": "award_result",
+      "primary_domain": "festivals_and_awards",
+      "language": "id",
+      "topics": [
+        "festivals_and_awards"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000001",
+      "source_ids": [
+        "KBS-000001"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000014",
+      "title": "Contoh popularity_snapshot — data dummy",
+      "document_type": "popularity_snapshot",
+      "primary_domain": "audience_and_popularity",
+      "language": "id",
+      "topics": [
+        "audience_and_popularity"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000002",
+      "source_ids": [
+        "KBS-000002"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000015",
+      "title": "Contoh glossary_entry — data dummy",
+      "document_type": "glossary_entry",
+      "primary_domain": "glossary_and_reference",
+      "language": "id",
+      "topics": [
+        "glossary_and_reference"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000003",
+      "source_ids": [
+        "KBS-000003"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000016",
+      "title": "Contoh oral_history — data dummy",
+      "document_type": "oral_history",
+      "primary_domain": "history",
+      "language": "id",
+      "topics": [
+        "history"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000004",
+      "source_ids": [
+        "KBS-000004"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000017",
+      "title": "Contoh official_statement — data dummy",
+      "document_type": "official_statement",
+      "primary_domain": "issues_and_policy",
+      "language": "id",
+      "topics": [
+        "issues_and_policy"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000005",
+      "source_ids": [
+        "KBS-000005"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    },
+    {
+      "document_id": "KBD-000018",
+      "title": "Contoh other — data dummy",
+      "document_type": "other",
+      "primary_domain": "culture_and_community",
+      "language": "id",
+      "topics": [
+        "culture_and_community"
+      ],
+      "summary": "Data dummy untuk menguji format dan validator; bukan informasi atau peristiwa nyata tentang animasi Indonesia.",
+      "canonical_source_id": "KBS-000006",
+      "source_ids": [
+        "KBS-000006"
+      ],
+      "related_entities": [],
+      "published_at": null,
+      "event_date": null,
+      "collected_at": "2026-12-31T00:00:00Z",
+      "last_checked_at": "2026-12-31T00:00:00Z",
+      "next_check_at": null,
+      "verification_status": "needs_review",
+      "publication_status": "draft",
+      "content_rights": "metadata_and_summary_only",
+      "version": 1,
+      "notes": "Contoh ilustratif. Jangan dipublikasikan atau dipakai sebagai bukti.",
+      "is_example": true
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "KBC-000001",
+      "document_id": "KBD-000001",
+      "claim_type": "fact",
+      "claim_text": "CONTOH DUMMY (fact): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000001",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    },
+    {
+      "claim_id": "KBC-000002",
+      "document_id": "KBD-000002",
+      "claim_type": "opinion",
+      "claim_text": "CONTOH DUMMY (opinion): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000002",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    },
+    {
+      "claim_id": "KBC-000003",
+      "document_id": "KBD-000003",
+      "claim_type": "interpretation",
+      "claim_text": "CONTOH DUMMY (interpretation): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000003",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    },
+    {
+      "claim_id": "KBC-000004",
+      "document_id": "KBD-000004",
+      "claim_type": "forecast",
+      "claim_text": "CONTOH DUMMY (forecast): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000004",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    },
+    {
+      "claim_id": "KBC-000005",
+      "document_id": "KBD-000005",
+      "claim_type": "metric",
+      "claim_text": "CONTOH DUMMY (metric): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000005",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    },
+    {
+      "claim_id": "KBC-000006",
+      "document_id": "KBD-000006",
+      "claim_type": "disputed_claim",
+      "claim_text": "CONTOH DUMMY (disputed_claim): kalimat pengujian, bukan klaim tentang orang, karya, atau industri nyata.",
+      "status": "needs_review",
+      "evidence": [
+        {
+          "source_id": "KBS-000006",
+          "locator": null,
+          "evidence_note": "Sumber dummy; hanya menguji hubungan klaim dan bukti."
+        }
+      ],
+      "extracted_at": "2026-12-31T00:00:00Z",
+      "is_example": true
+    }
+  ],
+  "quotes": [
+    {
+      "quote_id": "KBQ-000001",
+      "document_id": "KBD-000006",
+      "source_id": "KBS-000002",
+      "speaker_name": "Nama Pembicara Contoh (dummy)",
+      "speaker_role": "Peran ilustratif",
+      "quote_text": "[KUTIPAN DUMMY — BUKAN KUTIPAN NYATA]",
+      "original_language": "id",
+      "translation": null,
+      "context": "Contoh konteks untuk menguji atribusi, sumber, dan hak penggunaan.",
+      "quote_type": "interview",
+      "quoted_at": null,
+      "rights_status": "unknown",
+      "verification_status": "needs_review",
+      "is_example": true
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "KBM-000001",
+      "entity_type": "other",
+      "entity_id": null,
+      "entity_label": "Entitas Contoh (dummy)",
+      "metric_name": "sample_views",
+      "value": 123,
+      "unit": "views",
+      "platform": "Platform Contoh",
+      "period_start": null,
+      "period_end": null,
+      "measured_at": "2026-12-31T00:00:00Z",
+      "source_id": "KBS-000006",
+      "methodology": "Angka ilustratif untuk menguji validasi; bukan hasil pengukuran.",
+      "comparability_note": "Tidak dapat dibandingkan dengan metrik nyata atau platform lain.",
+      "verification_status": "needs_review",
+      "is_example": true
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "KBT-000001",
+      "slug": "history",
+      "label": "History",
+      "description": "Topik contoh untuk domain history.",
+      "domain": "history",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000002",
+      "slug": "works_and_ip",
+      "label": "Works And Ip",
+      "description": "Topik contoh untuk domain works_and_ip.",
+      "domain": "works_and_ip",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000003",
+      "slug": "people_and_credits",
+      "label": "People And Credits",
+      "description": "Topik contoh untuk domain people_and_credits.",
+      "domain": "people_and_credits",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000004",
+      "slug": "studios_and_organizations",
+      "label": "Studios And Organizations",
+      "description": "Topik contoh untuk domain studios_and_organizations.",
+      "domain": "studios_and_organizations",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000005",
+      "slug": "education_and_workforce",
+      "label": "Education And Workforce",
+      "description": "Topik contoh untuk domain education_and_workforce.",
+      "domain": "education_and_workforce",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000006",
+      "slug": "industry_and_economy",
+      "label": "Industry And Economy",
+      "description": "Topik contoh untuk domain industry_and_economy.",
+      "domain": "industry_and_economy",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000007",
+      "slug": "issues_and_policy",
+      "label": "Issues And Policy",
+      "description": "Topik contoh untuk domain issues_and_policy.",
+      "domain": "issues_and_policy",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000008",
+      "slug": "audience_and_popularity",
+      "label": "Audience And Popularity",
+      "description": "Topik contoh untuk domain audience_and_popularity.",
+      "domain": "audience_and_popularity",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000009",
+      "slug": "festivals_and_awards",
+      "label": "Festivals And Awards",
+      "description": "Topik contoh untuk domain festivals_and_awards.",
+      "domain": "festivals_and_awards",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000010",
+      "slug": "production_and_technology",
+      "label": "Production And Technology",
+      "description": "Topik contoh untuk domain production_and_technology.",
+      "domain": "production_and_technology",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000011",
+      "slug": "interviews_and_quotes",
+      "label": "Interviews And Quotes",
+      "description": "Topik contoh untuk domain interviews_and_quotes.",
+      "domain": "interviews_and_quotes",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000012",
+      "slug": "culture_and_community",
+      "label": "Culture And Community",
+      "description": "Topik contoh untuk domain culture_and_community.",
+      "domain": "culture_and_community",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000013",
+      "slug": "glossary_and_reference",
+      "label": "Glossary And Reference",
+      "description": "Topik contoh untuk domain glossary_and_reference.",
+      "domain": "glossary_and_reference",
+      "parent_slug": null,
+      "is_example": true
+    },
+    {
+      "topic_id": "KBT-000014",
+      "slug": "research_and_reports",
+      "label": "Research And Reports",
+      "description": "Topik contoh untuk domain research_and_reports.",
+      "domain": "research_and_reports",
+      "parent_slug": null,
+      "is_example": true
+    }
+  ]
+}
