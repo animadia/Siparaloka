@@ -146,7 +146,7 @@ test("retrieveArchiveContext includes verified published IP records", async () =
     const record = context.records.find((item) => item.kind === "ip");
     assert.ok(record);
     assert.equal(record.id, "ip-marbel");
-    assert.match(record.archive_url, /api\\/v1\\/ips\\/marbel/);
+    assert.ok(record.archive_url.includes("api/v1/ips/marbel"));
   } finally {
     globalThis.fetch = originalFetch;
   }
