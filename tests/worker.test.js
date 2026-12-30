@@ -118,7 +118,8 @@ test("broad overview query loads multiple verified archive categories", async ()
     globalThis.fetch = originalFetch;
   }
 });
-\ntest("health endpoint reports the service without requiring AI calls", async () => {
+
+test("health endpoint reports the service without requiring AI calls", async () => {
   const response = await worker.fetch(request("/health"), makeEnv());
   assert.equal(response.status, 200);
   const body = await response.json();
@@ -184,7 +185,8 @@ test("follow-up question reuses the previous user query for archive retrieval", 
     globalThis.fetch = originalFetch;
   }
 });
-\ntest("unknown archive query returns the required no-data answer without calling AI", async () => {
+
+test("unknown archive query returns the required no-data answer without calling AI", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     const parsed = new URL(url);
