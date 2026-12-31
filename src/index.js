@@ -485,7 +485,8 @@ export default {
       const query = String(url.searchParams.get("q") || "Nussa").trim().slice(0, 160);
       try {
         const context = await retrieveArchiveContext(query, env);
-        const apiBase = String(env.ANIMASIPAR_API || DEFAULT_API).replace(/\\/$/, "");
+        const apiBaseRaw = String(env.ANIMASIPAR_API || DEFAULT_API);
+        const apiBase = apiBaseRaw.endsWith("/") ? apiBaseRaw.slice(0, -1) : apiBaseRaw;
         return json({
           ok: true,
           api_base: (() => { try { return new URL(apiBase).origin; } catch { return "invalid"; } })(),
