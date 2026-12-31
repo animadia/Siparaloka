@@ -481,6 +481,28 @@ export default {
       }, 200, origin, env);
     }
 
+    if (url.pathname === "/diagnostics/archive" && request.method === "GET") {
+      const query = String(url.searchParams.get("q") || "Nussa").trim().slice(0, 160);
+      try {
+        const context = await retrieveArchiveContext(query, env);
+        const apiBase = String(env.ANIMASIPAR_API || DEFAULT_API).replace(/\\/$/, "");
+        return json({
+          ok: true,
+          api_base: (() => { try { return new URL(apiBase).origin; } catch { return "invalid"; } })(),
+          query,
+          query_terms: context.query_terms,
+          records_count: context.records.length,
+          records: context.records.map((record) => ({ kind: record.kind, id: record.id, title: record.title || record.name || "" })),
+          failures: context.failures.map((item) => ({ source: item.source, error: String(item.error || "").slice(0, 240) }))
+        }, 200, origin, env);
+      } catch (error) {
+        return json({
+          ok: false,
+          error: String(error?.message || error).slice(0, 240)
+        }, 502, origin, env);
+      }
+    }
+
     const knowledgeResponse = await handleKnowledgeRequest(request, env, url);
     if (knowledgeResponse) return knowledgeResponse;
 
