@@ -28,12 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-ainaki-history-threads-voices",
+    "id": "2026-12-31-meta-ai-social-report-validation",
     "status": "exploratory",
-    "source_count": 94,
-    "document_count": 2,
-    "claim_count": 10,
-    "social_observation_count": 92,
-    "notes": "Historical AINAKI public Instagram feed sample contains 84 post/collaboration references from 27 May–27 November 2026, plus 8 Threads posts and 2 Threads profiles. Public share link resolved; keyword search limitations disclosed. Draft/needs_review only."
+    "source_count": 19,
+    "document_count": 3,
+    "claim_count": 16,
+    "social_observation_count": 10,
+    "notes": "Meta AI cross-platform report used as discovery input. Independently opened selected Threads/Instagram posts, sample comments, and cross-checked key public claims with official sources and reporting. Separates the Rp6.7bn Merah Putih allegation from PT Rans Animasi Indonesia's Rp14.69bn influencer procurement issue. All records draft/needs_review; no D1 import."
   }
 }
