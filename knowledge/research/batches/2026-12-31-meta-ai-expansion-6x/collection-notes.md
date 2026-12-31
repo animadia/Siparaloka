@@ -33,3 +33,13 @@ This batch uses the user-supplied Meta AI report titled "Diperbarui: Kamis, 31 D
 
 ## Status
 All sources, docs, claims and observations in this batch remain draft/needs_review. GitHub archive only; not imported to D1.
+
+
+## Facebook Reels — direct post verification added
+Four public Facebook Reel URLs from the preceding user-supplied Meta AI report were opened via the public post provider:
+- Animasi Horor (@citandaeru17): Reel description says "part 4" (29 Dec 2026, 255 views, 2 likes). This conflicts with the report's "Jangan Menoleh - Bagian 1" label for the same URL; title not confirmed.
+- Cerita Kita (@cerita.kita.817390): "Tetanggaku Leak" (29 Dec 2026, 482 views, 3 likes); only short caption retrieved, no plot details.
+- Viani TV (@vianitv): "Papa Masih di Jalan" (22 Dec 2026, 74 views, 1 like, 1 comment). Description explicitly says fictional animated horror with AI-assisted illustrations and audio and carries #FeryolStudio. It is not described as "Hitung lagi, Mah" in the retrieved caption.
+- Hijrah . (@hijra.sndri): AI animation drama "Kinan" (5 Sep 2026, 23,869 views, 679 likes, 24 comments, 4 shares). Ten comments sampled; recurring-character interest is suggested by questions about Kinan returning/new episodes, but this is not evidence of fandom size or revenue.
+
+These four sources correct/qualify the Meta AI report. Engagement is a snapshot and should not be interpreted as platform market share, reach trend or income.
