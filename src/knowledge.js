@@ -572,7 +572,8 @@ async function importGitHubResearchBatch(request,env){
     for(let i=0;i<4&&aliases.has(value)&&aliases.get(value)!==value;i++)value=aliases.get(value);
     return value;
   };
-  const availableSourceIds=new Set([...validSources.map(x=>resolveSource(x.source_id)),...sourceRows.byId.keys()]);
+  const availableSourceIds=new Set([...validSources.map(x=>resolveSource(x.source_id)),...sourceRows.byId.values()].map(x=>typeof x==="string"?x:x.source_id).filter(Boolean));
+  for(const row of sourceRows.byUrl.values())availableSourceIds.add(row.source_id);
   const validDocuments=[];
   const documentIds=new Set();
   for(const original of documents){
@@ -630,6 +631,11 @@ async function importGitHubResearchBatch(request,env){
   const validQuotes=quotes.filter(quote=>documentIds.has(quote.document_id)&&availableSourceIds.has(resolveSource(quote.source_id))&&
     cleanText(quote.speaker_name,250)&&cleanText(quote.quote_text,500)&&cleanText(quote.context,1500))
     .map(quote=>({...quote,source_id:resolveSource(quote.source_id),quote_type:VALID_QUOTE_TYPES.has(quote.quote_type)?quote.quote_type:"other"}));
+  const validMetrics=(files.metrics||[]).filter(metric=>availableSourceIds.has(resolveSource(metric.source_id))&&
+    cleanText(metric.entity_label,250)&&cleanText(metric.metric_name,120)&&Number.isFinite(Number(metric.value))&&
+    Number(metric.value)>=0&&cleanText(metric.unit,80)&&cleanText(metric.platform,120)&&cleanText(metric.methodology,1500))
+    .map(metric=>({...metric,source_id:resolveSource(metric.source_id),
+      entity_type:new Set(["film","ip","person","organization","event","community","other"]).has(metric.entity_type)?metric.entity_type:"other"}));
   const topicsBySlug=new Map();
   for(const doc of validDocuments){
     for(const slug of doc.topics||[]){
@@ -645,8 +651,8 @@ async function importGitHubResearchBatch(request,env){
   }
   const report={
     batch_id:batchId,files:files.files,missing_files:files.missingFiles,
-    counts:{sources:sourcesToImport.length,topics:topicsBySlug.size,documents:validDocuments.length,claims:validClaims.length,quotes:validQuotes.length,social_observations:socialObservationCount},
-    skipped:{invalid_sources:sources.length-validSources.length,documents:documents.length-validDocuments.length,claims:rawClaims.length-(validClaims.filter(x=>!String(x.claim_id).startsWith("KBC-OBS-")).length),quotes:quotes.length-validQuotes.length,unattached_social_observations:unattachedSocialObservations,duplicate_source_ids:files.sources.length-sources.length,duplicate_document_ids:files.documents.length-documents.length},
+    counts:{sources:sourcesToImport.length,topics:topicsBySlug.size,documents:validDocuments.length,claims:validClaims.length,quotes:validQuotes.length,metrics:validMetrics.length,social_observations:socialObservationCount},
+    skipped:{invalid_sources:sources.length-validSources.length,documents:documents.length-validDocuments.length,claims:rawClaims.length-(validClaims.filter(x=>!String(x.claim_id).startsWith("KBC-OBS-")).length),quotes:quotes.length-validQuotes.length,metrics:(files.metrics||[]).length-validMetrics.length,unattached_social_observations:unattachedSocialObservations,duplicate_source_ids:files.sources.length-sources.length,duplicate_document_ids:files.documents.length-documents.length},
     rows_inserted:0,statements:0,calls:0
   };
   try{
@@ -655,6 +661,7 @@ async function importGitHubResearchBatch(request,env){
     await runResearchImportPhase(env,"documents",validDocuments,4,report);
     await runResearchImportPhase(env,"claims",validClaims,40,report);
     await runResearchImportPhase(env,"quotes",validQuotes,20,report);
+    await runResearchImportPhase(env,"metrics",validMetrics,20,report);
   }catch(error){
     return fail(request,"Impor batch "+batchId+" terhenti setelah sebagian data diproses. Aman untuk dijalankan ulang. "+String(error?.message||error).slice(0,180),409,"research_import_partial",{report});
   }
