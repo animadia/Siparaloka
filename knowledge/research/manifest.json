@@ -28,12 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-meta-ai-expansion-6x",
+    "id": "2026-12-31-meta-ai-expansion-11-30",
     "status": "exploratory",
-    "source_count": 26,
-    "document_count": 7,
-    "claim_count": 21,
-    "social_observation_count": 8,
-    "notes": "Expanded Meta AI report validated selected Nussa IP dispute, Nyla school production counts, Studio Ubud credits, AI short films, Semarang job claim vs UMK, and 2027 release schedule. Facebook horror, 15m/Rp500k post and other claims retained as open leads. Draft/needs_review only. Four direct Facebook Reel records were added. They show mixed performance and correct two report-to-caption mismatches; no complete Facebook market measurement."
+    "source_count": 24,
+    "document_count": 6,
+    "claim_count": 22,
+    "social_observation_count": 12,
+    "notes": "Expanded 11:30 report validated original Threads posts on AI/copyright and Upin & Ipin, current UU 28/2014 status and draft revision progress, Sujinyick job terms, 8+ Facebook posts including corrected KAMAR13/mislabelled cat link, Timun Mas manual-process claim, Merah Putih media reaction and 2027 distribution/release details. GitHub archive only; draft/needs_review; no D1 import."
   }
 }
