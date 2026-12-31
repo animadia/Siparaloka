@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {validateDataset,validateCollectionRecord,isDocumentPublic,isClaimPublic} from "../scripts/knowledge/validate.mjs";
+import {parseResearchJsonl,researchSocialClaimType,researchTopicLabel} from "../src/knowledge.js";
 
 const seed=JSON.parse(fs.readFileSync(new URL("../knowledge/examples/seed-data.json",import.meta.url),"utf8"));
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -65,4 +66,24 @@ test("only verified published non-example claims can be exposed",()=>{
   assert.equal(isClaimPublic(document,claim),true);
   assert.equal(isClaimPublic(document,{...claim,status:"needs_review"}),false);
   assert.equal(isClaimPublic({...document,publication_status:"draft"},claim),false);
+});
+
+test("research JSONL parser accepts one JSON object per line and blank lines",()=>{
+  const rows=parseResearchJsonl('{"source_id":"KBS-000001"}\\n\\n{"source_id":"KBS-000002"}',"sample.jsonl");
+  assert.equal(rows.length,2);
+  assert.equal(rows[1].source_id,"KBS-000002");
+});
+test("research JSONL parser reports invalid line number",()=>{
+  assert.throws(()=>parseResearchJsonl('{"ok":true}\\nnot-json',"bad.jsonl"),/bad.jsonl baris 2/);
+});
+test("social observations preserve the difference between claim, interpretation and opinion",()=>{
+  assert.equal(researchSocialClaimType("public_claim"),"fact");
+  assert.equal(researchSocialClaimType("analysis"),"interpretation");
+  assert.equal(researchSocialClaimType("interpretation"),"interpretation");
+  assert.equal(researchSocialClaimType("reaction"),"opinion");
+  assert.equal(researchSocialClaimType("personal_experience"),"opinion");
+});
+test("topic slug labels are readable and preserve common animation acronyms",()=>{
+  assert.equal(researchTopicLabel("ai-policy-and-ip"),"AI Policy And IP");
+  assert.equal(researchTopicLabel("ffi-2026"),"FFI 2026");
 });
