@@ -404,6 +404,103 @@ export async function retrieveArchiveContext(message, env) {
   return { records, failures, query_terms: searchTerms };
 }
 
+
+export async function retrieveKnowledgeContext(message,env){
+  if(!env.KB_DB)return {records:[],failures:[],query_terms:[]};
+  const {terms}=extractSearchTerms(message);
+  const clauses=terms.map(()=>"(LOWER(d.title) LIKE ? OR LOWER(d.summary) LIKE ? OR LOWER(d.curated_content) LIKE ? OR EXISTS (SELECT 1 FROM kb_claims c WHERE c.document_id=d.document_id AND c.status='verified' AND c.is_example=0 AND LOWER(c.claim_text) LIKE ?) OR EXISTS (SELECT 1 FROM kb_quotes q WHERE q.document_id=d.document_id AND q.verification_status='verified' AND q.is_example=0 AND LOWER(q.quote_text) LIKE ?))");
+  const params=terms.flatMap(term=>{
+    const pattern="%"+term+"%";
+    return [pattern,pattern,pattern,pattern,pattern];
+  });
+  const matchSql=clauses.length?" AND ("+clauses.join(" OR ")+")":"";
+  try{
+    const docs=await env.KB_DB.prepare(
+      "SELECT d.* FROM kb_documents d WHERE d.verification_status='verified' AND d.publication_status='published' AND d.is_example=0"+matchSql+
+      " ORDER BY d.updated_at DESC,d.document_id ASC LIMIT 6"
+    ).bind(...params).all();
+    const rows=docs.results||[];
+    if(!rows.length)return {records:[],failures:[],query_terms:terms};
+    const ids=rows.map(row=>row.document_id);
+    const marks=ids.map(()=>"?").join(",");
+    const [sourceResult,topicResult,claimResult,quoteResult]=await Promise.all([
+      env.KB_DB.prepare(
+        "SELECT ds.document_id,s.source_id,s.title,s.canonical_url,s.publisher,s.source_type,ds.relation FROM kb_document_sources ds JOIN kb_sources s ON s.source_id=ds.source_id WHERE ds.document_id IN ("+marks+") AND s.is_example=0"
+      ).bind(...ids).all(),
+      env.KB_DB.prepare(
+        "SELECT dt.document_id,t.slug,t.label,t.domain FROM kb_document_topics dt JOIN kb_topics t ON t.topic_id=dt.topic_id WHERE dt.document_id IN ("+marks+") AND t.is_example=0"
+      ).bind(...ids).all(),
+      env.KB_DB.prepare(
+        "SELECT c.document_id,c.claim_id,c.claim_type,c.claim_text,c.status,cs.source_id,s.title AS source_title,s.canonical_url AS source_url,cs.locator,cs.evidence_note FROM kb_claims c LEFT JOIN kb_claim_sources cs ON cs.claim_id=c.claim_id LEFT JOIN kb_sources s ON s.source_id=cs.source_id WHERE c.document_id IN ("+marks+") AND c.status='verified' AND c.is_example=0 ORDER BY c.document_id,c.claim_id"
+      ).bind(...ids).all(),
+      env.KB_DB.prepare(
+        "SELECT q.document_id,q.quote_id,q.speaker_name,q.speaker_role,q.quote_text,q.original_language,q.translation,q.context,q.quote_type,q.quoted_at,s.title AS source_title,s.canonical_url AS source_url FROM kb_quotes q JOIN kb_sources s ON s.source_id=q.source_id WHERE q.document_id IN ("+marks+") AND q.verification_status='verified' AND q.is_example=0 ORDER BY q.document_id,q.quote_id"
+      ).bind(...ids).all()
+    ]);
+    const group=(items,key)=>items.reduce((map,item)=>{
+      if(!map.has(item[key]))map.set(item[key],[]);
+      map.get(item[key]).push(item);
+      return map;
+    },new Map());
+    const sourcesByDoc=group(sourceResult.results||[],"document_id");
+    const topicsByDoc=group(topicResult.results||[],"document_id");
+    const claimsByDoc=group(claimResult.results||[],"document_id");
+    const quotesByDoc=group(quoteResult.results||[],"document_id");
+    const records=rows.map(row=>{
+      const links=[];
+      for(const source of sourcesByDoc.get(row.document_id)||[]){
+        addSourceLink(links,source.title||source.publisher||"Sumber pengetahuan",source.canonical_url);
+      }
+      const claimsMap=new Map();
+      for(const claim of claimsByDoc.get(row.document_id)||[]){
+        if(!claimsMap.has(claim.claim_id)){
+          claimsMap.set(claim.claim_id,{
+            claim_id:claim.claim_id,claim_type:claim.claim_type,claim_text:claim.claim_text,
+            status:claim.status,evidence:[]
+          });
+        }
+        if(claim.source_id){
+          claimsMap.get(claim.claim_id).evidence.push({
+            source_id:claim.source_id,title:claim.source_title,url:claim.source_url,
+            locator:claim.locator,evidence_note:claim.evidence_note
+          });
+          addSourceLink(links,claim.source_title||"Bukti klaim",claim.source_url);
+        }
+      }
+      const topics=(topicsByDoc.get(row.document_id)||[]).map(item=>({slug:item.slug,label:item.label,domain:item.domain}));
+      const quotes=(quotesByDoc.get(row.document_id)||[]).map(item=>{
+        addSourceLink(links,item.source_title||"Sumber kutipan",item.source_url);
+        return {
+          quote_id:item.quote_id,speaker_name:item.speaker_name,speaker_role:item.speaker_role,
+          quote_text:item.quote_text,original_language:item.original_language,
+          translation:item.translation,context:item.context,quote_type:item.quote_type,
+          quoted_at:item.quoted_at,source_title:item.source_title,source_url:item.source_url
+        };
+      });
+      return {
+        kind:"knowledge_document",
+        id:row.document_id,
+        title:row.title,
+        document_type:row.document_type,
+        primary_domain:row.primary_domain,
+        language:row.language,
+        summary:row.summary,
+        curated_content:row.curated_content||"",
+        topics,
+        claims:[...claimsMap.values()],
+        quotes,
+        verification_status:row.verification_status,
+        publication_status:row.publication_status,
+        archive_url:"https://siparaloka-ai.augies270.workers.dev/api/v1/knowledge/"+encodeURIComponent(row.document_id),
+        source_links:links
+      };
+    });
+    return {records,failures:[],query_terms:terms};
+  }catch(error){
+    return {records:[],failures:[{source:"knowledge_base",error:String(error?.message||error).slice(0,200)}],query_terms:terms};
+  }
+}
+
 function allowRequest(ip) {
   const now = Date.now();
   const bucket = rateBuckets.get(ip);
@@ -439,7 +536,7 @@ async function answerWithAI(message, records, env, previousQuestions = []) {
     "Pertanyaan pengguna sebelumnya (hanya untuk memahami rujukan/pronomina; bukan bukti fakta):",
     previousQuestions.length ? previousQuestions.join("\n") : "Tidak ada.",
     "",
-    "Konteks arsip AnimaSipar (JSON). Gunakan hanya record ini sebagai bukti:",
+    "Konteks riset gabungan AnimaSipar dan Siparaloka Knowledge Base (JSON). Hanya dokumen verified/published yang disertakan; bedakan fact, opinion, interpretation, disputed_claim. Gunakan hanya record ini sebagai bukti:",
     JSON.stringify(records)
   ].join("\n");
 
@@ -557,44 +654,49 @@ export default {
       return json({ ok: false, error: "Layanan AI belum dikonfigurasi di Siparaloka." }, 503, origin, env);
     }
 
-    let context;
-    try {
-      context = await retrieveArchiveContext(retrievalMessage, env);
-    } catch {
-      return json({ ok: false, error: "Sumber arsip sedang tidak bisa diakses. Coba lagi nanti." }, 502, origin, env);
+    const [archiveResult,knowledgeResult]=await Promise.allSettled([
+      retrieveArchiveContext(retrievalMessage,env),
+      retrieveKnowledgeContext(retrievalMessage,env)
+    ]);
+    const archive=archiveResult.status==="fulfilled"?archiveResult.value:{records:[],failures:[{source:"archive"}],query_terms:[]};
+    const knowledge=knowledgeResult.status==="fulfilled"?knowledgeResult.value:{records:[],failures:[{source:"knowledge_base"}],query_terms:[]};
+    const uniqueRecords=new Map();
+    for(const record of [...knowledge.records,...archive.records]){
+      const key=String(record.kind||"record")+":"+String(record.id||record.title||uniqueRecords.size);
+      if(!uniqueRecords.has(key))uniqueRecords.set(key,record);
     }
+    const records=[...uniqueRecords.values()].slice(0,MAX_CONTEXT_RECORDS);
+    const failures=[...archive.failures,...knowledge.failures];
+    const queryTerms=[...new Set([...(knowledge.query_terms||[]),...(archive.query_terms||[])])];
 
-    if (!context.records.length) {
-      const failedSources = context.failures.map((item) => item.source);
-      if (failedSources.length > 0) {
-        return json({ ok: false, error: "Sumber arsip sedang tidak bisa diakses. Jawaban tidak dibuat agar tidak menebak." }, 502, origin, env);
+    if(!records.length){
+      if(failures.length>0){
+        return json({ok:false,error:"Sumber pengetahuan sedang tidak bisa diakses. Jawaban tidak dibuat agar tidak menebak."},502,origin,env);
       }
       return json({
-        ok: true,
-        answer: "Tidak ada di arsip.",
-        sources: [],
-        meta: { records_used: 0, query_terms: context.query_terms }
-      }, 200, origin, env);
+        ok:true,answer:"Tidak ada di arsip.",sources:[],
+        meta:{records_used:0,archive_records_used:0,knowledge_records_used:0,query_terms:queryTerms}
+      },200,origin,env);
     }
 
-    try {
-      const answer = await answerWithAI(message, context.records, env, previousQuestions);
-      if (!answer) {
-        return json({ ok: false, error: "Model AI tidak menghasilkan jawaban." }, 502, origin, env);
-      }
+    try{
+      const answer=await answerWithAI(message,records,env,previousQuestions);
+      if(!answer)return json({ok:false,error:"Model AI tidak menghasilkan jawaban."},502,origin,env);
       return json({
-        ok: true,
+        ok:true,
         answer,
-        sources: sourceList(context.records),
-        meta: {
-          records_used: context.records.length,
-          query_terms: context.query_terms,
-          source_warnings: context.failures.map((item) => item.source),
-          followup_context_used: previousQuestions.length > 0
+        sources:sourceList(records),
+        meta:{
+          records_used:records.length,
+          archive_records_used:archive.records.length,
+          knowledge_records_used:knowledge.records.length,
+          query_terms:queryTerms,
+          source_warnings:failures.map(item=>item.source),
+          followup_context_used:previousQuestions.length>0
         }
-      }, 200, origin, env);
-    } catch {
-      return json({ ok: false, error: "Layanan AI gagal memproses pertanyaan. Coba lagi nanti." }, 502, origin, env);
+      },200,origin,env);
+    }catch{
+      return json({ok:false,error:"Layanan AI gagal memproses pertanyaan. Coba lagi nanti."},502,origin,env);
     }
   }
 };
