@@ -410,7 +410,7 @@ export async function retrieveKnowledgeContext(message,env){
   const {terms}=extractSearchTerms(message);
   const clauses=terms.map(()=>"(LOWER(d.title) LIKE ? OR LOWER(d.summary) LIKE ? OR LOWER(d.curated_content) LIKE ? OR EXISTS (SELECT 1 FROM kb_claims c WHERE c.document_id=d.document_id AND c.status='verified' AND c.is_example=0 AND LOWER(c.claim_text) LIKE ?) OR EXISTS (SELECT 1 FROM kb_quotes q WHERE q.document_id=d.document_id AND q.verification_status='verified' AND q.is_example=0 AND LOWER(q.quote_text) LIKE ?))");
   const params=terms.flatMap(term=>{
-    const pattern="%"+term.replace(/[\\%_]/g,"\\
+    const pattern="%"+term+"%";
 function allowRequest(ip) {")+"%";
     return [pattern,pattern,pattern,pattern,pattern];
   });
