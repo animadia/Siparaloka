@@ -69,12 +69,12 @@ test("only verified published non-example claims can be exposed",()=>{
 });
 
 test("research JSONL parser accepts one JSON object per line and blank lines",()=>{
-  const rows=parseResearchJsonl('{"source_id":"KBS-000001"}\\n\\n{"source_id":"KBS-000002"}',"sample.jsonl");
+  const rows=parseResearchJsonl('{"source_id":"KBS-000001"}\n\n{"source_id":"KBS-000002"}',"sample.jsonl");
   assert.equal(rows.length,2);
   assert.equal(rows[1].source_id,"KBS-000002");
 });
 test("research JSONL parser reports invalid line number",()=>{
-  assert.throws(()=>parseResearchJsonl('{"ok":true}\\nnot-json',"bad.jsonl"),/bad.jsonl baris 2/);
+  assert.throws(()=>parseResearchJsonl('{"ok":true}\nnot-json',"bad.jsonl"),/bad.jsonl baris 2/);
 });
 test("social observations preserve the difference between claim, interpretation and opinion",()=>{
   assert.equal(researchSocialClaimType("public_claim"),"fact");
