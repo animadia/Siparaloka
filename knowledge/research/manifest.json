@@ -28,12 +28,12 @@
     "paraphrase_protected_text": true
   },
   "latest_batch": {
-    "id": "2026-12-31-meta-ai-social-report-validation",
+    "id": "2026-12-31-meta-ai-expansion-6x",
     "status": "exploratory",
-    "source_count": 19,
-    "document_count": 3,
+    "source_count": 22,
+    "document_count": 7,
     "claim_count": 16,
-    "social_observation_count": 10,
-    "notes": "Meta AI cross-platform report used as discovery input. Independently opened selected Threads/Instagram posts, sample comments, and cross-checked key public claims with official sources and reporting. Separates the Rp6.7bn Merah Putih allegation from PT Rans Animasi Indonesia's Rp14.69bn influencer procurement issue. All records draft/needs_review; no D1 import."
+    "social_observation_count": 4,
+    "notes": "Expanded Meta AI report validated selected Nussa IP dispute, Nyla school production counts, Studio Ubud credits, AI short films, Semarang job claim vs UMK, and 2027 release schedule. Facebook horror, 15m/Rp500k post and other claims retained as open leads. Draft/needs_review only."
   }
 }
