@@ -347,24 +347,326 @@ async function importBatch(request,env){
     "INSERT INTO kb_audit_log (audit_id,actor,action,entity_type,entity_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)",
     [makeId("KBA-"),"admin-import","import_batch","batch",makeId("KBB-"),JSON.stringify(counts),now]
   ));
-  if(statements.length>MAX_BATCH_STATEMENTS){
-    return fail(request,"Batch menghasilkan terlalu banyak operasi database ("+statements.length+"). Kurangi jumlah item per impor.",413,"batch_too_large");
+  const allowChunked=payload.__allow_chunked_statements===true;
+  const ignoreExisting=payload.__ignore_existing===true;
+  if((!allowChunked&&statements.length>MAX_BATCH_STATEMENTS)||(allowChunked&&statements.length>5000)){
+    return fail(request,"Batch menghasilkan terlalu banyak operasi database ("+statements.length+"). Bagi menjadi batch lebih kecil.",413,"batch_too_large");
+  }
+  if(ignoreExisting){
+    for(const item of statements)item.sql=item.sql.replace(/^INSERT INTO /,"INSERT OR IGNORE INTO ");
   }
   try{
-    await env.KB_DB.batch(statements.map(item=>prepared(env.KB_DB,item)));
+    let rowsInserted=0;
+    const chunkSize=allowChunked?180:Math.max(1,statements.length);
+    for(let i=0;i<statements.length;i+=chunkSize){
+      const results=await env.KB_DB.batch(statements.slice(i,i+chunkSize).map(item=>prepared(env.KB_DB,item)));
+      rowsInserted+=(results||[]).reduce((sum,item)=>sum+Number(item?.meta?.changes||0),0);
+    }
     return response(request,{
       ok:true,
       message:"Impor diterima. Seluruh dokumen dan klaim dimasukkan sebagai draft/perlu ditinjau.",
       counts,
       created_ids:createdIds,
       statements:statements.length,
+      rows_inserted:rowsInserted,
       publication_status:"draft",
       verification_status:"needs_review"
     },201);
   }catch(error){
-    return fail(request,"Impor dibatalkan seluruhnya. Periksa ID duplikat, referensi sumber/dokumen/topik, dan format data. Tidak ada sebagian batch yang disimpan.",409,"import_conflict");
+    const message=allowChunked?
+      "Sebagian data mungkin sudah tersimpan. Jalankan ulang impor yang sama untuk melanjutkan dengan aman.":
+      "Impor dibatalkan seluruhnya. Periksa ID duplikat, referensi sumber/dokumen/topik, dan format data.";
+    return fail(request,message+" "+String(error?.message||error).slice(0,160),409,"import_conflict");
   }
 }
+
+
+export function parseResearchJsonl(raw,label="research.jsonl"){
+  const rows=[];
+  for(const [index,line] of String(raw||"").split(/\r?\n/).entries()){
+    if(!line.trim())continue;
+    let value;
+    try{value=JSON.parse(line);}catch{
+      throw new Error(label+" baris "+(index+1)+" bukan JSON yang valid.");
+    }
+    if(!isObject(value))throw new Error(label+" baris "+(index+1)+" harus berupa object JSON.");
+    rows.push(value);
+  }
+  return rows;
+}
+
+export function researchSocialClaimType(evidenceType){
+  if(evidenceType==="public_claim")return "fact";
+  if(evidenceType==="analysis"||evidenceType==="interpretation")return "interpretation";
+  return "opinion";
+}
+
+export function researchTopicLabel(slug){
+  const acronyms=new Map([["ai","AI"],["ip","IP"],["ffi","FFI"],["jaff","JAFF"],["smk","SMK"],["vfx","VFX"],["ott","OTT"],["b2b","B2B"],["bpi","BPI"],["ainaki","AINAKI"]]);
+  return String(slug||"").split("-").filter(Boolean).map(part=>acronyms.get(part)||part.charAt(0).toUpperCase()+part.slice(1)).join(" ");
+}
+
+const RESEARCH_RAW_BASE="https://raw.githubusercontent.com/animadia/Siparaloka/main/knowledge/research/batches/";
+const RESEARCH_FILE_NAMES=["sources.jsonl","documents.jsonl","claims.jsonl","quotes.jsonl","metrics.jsonl","social-observations.jsonl"];
+const VALID_QUOTE_TYPES=new Set(["interview","speech","public_post","panel","publication","community_discussion","other"]);
+const VALID_ACCESS_STATUSES=new Set(["public","limited","login_required","unavailable"]);
+const VALID_CONTENT_RIGHTS=new Set(["metadata_and_summary_only","short_quotes_permitted","licensed_copy","external_link_only","restricted"]);
+
+async function readResearchBatch(batchId){
+  const prefix=RESEARCH_RAW_BASE+batchId+"/";
+  const loaded={sources:[],documents:[],claims:[],quotes:[],metrics:[],socialObservations:[],files:[],missingFiles:[]};
+  const responses=await Promise.all(RESEARCH_FILE_NAMES.map(async name=>{
+    const url=prefix+name;
+    const response=await fetch(url,{headers:{"Accept":"text/plain"}});
+    if(response.status===404)return {name,missing:true,rows:[]};
+    if(!response.ok)throw new Error("Gagal membaca "+name+" pada batch "+batchId+" (HTTP "+response.status+").");
+    const raw=await response.text();
+    if(raw.length>1500000)throw new Error(name+" melebihi batas aman 1,5 MB.");
+    return {name,missing:false,rows:parseResearchJsonl(raw,batchId+"/"+name)};
+  }));
+  for(const item of responses){
+    if(item.missing){loaded.missingFiles.push(item.name);continue;}
+    loaded.files.push(item.name);
+    if(item.name==="sources.jsonl")loaded.sources=item.rows;
+    else if(item.name==="documents.jsonl")loaded.documents=item.rows;
+    else if(item.name==="claims.jsonl")loaded.claims=item.rows;
+    else if(item.name==="quotes.jsonl")loaded.quotes=item.rows;
+    else if(item.name==="metrics.jsonl")loaded.metrics=item.rows;
+    else if(item.name==="social-observations.jsonl")loaded.socialObservations=item.rows;
+  }
+  return loaded;
+}
+
+async function listResearchBatchFolders(request){
+  try{
+    const res=await fetch("https://api.github.com/repos/animadia/Siparaloka/git/trees/main?recursive=1",{
+      headers:{"Accept":"application/vnd.github+json","User-Agent":"Siparaloka-Knowledge-Importer"}
+    });
+    if(!res.ok)throw new Error("GitHub mengembalikan HTTP "+res.status+".");
+    const tree=await res.json();
+    if(tree.truncated||!Array.isArray(tree.tree))throw new Error("Daftar file GitHub tidak lengkap.");
+    const batches=new Map();
+    for(const item of tree.tree){
+      const match=String(item.path||"").match(/^knowledge\/research\/batches\/([^/]+)\/([^/]+)$/);
+      if(!match||!RESEARCH_FILE_NAMES.includes(match[2]))continue;
+      if(!batches.has(match[1]))batches.set(match[1],new Set());
+      batches.get(match[1]).add(match[2]);
+    }
+    return response(request,{
+      ok:true,
+      repository:"animadia/Siparaloka",
+      branch:"main",
+      batches:[...batches.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([batch_id,files])=>({
+        batch_id,files:[...files].sort(),file_count:files.size
+      }))
+    });
+  }catch(error){
+    return fail(request,"Tidak dapat membaca daftar batch riset GitHub. "+String(error?.message||error).slice(0,180),502,"research_archive_unavailable");
+  }
+}
+
+function uniqueById(items,idField,conflicts,kind,identityFields=[]){
+  const result=new Map();
+  for(const item of items){
+    const id=cleanText(item?.[idField],100);
+    if(!id)continue;
+    const previous=result.get(id);
+    if(!previous){result.set(id,item);continue;}
+    for(const field of identityFields){
+      if(String(previous[field]??"")!==String(item[field]??"")){
+        conflicts.push({kind,id,field});
+      }
+    }
+  }
+  return [...result.values()];
+}
+
+function chunkItems(items,size){
+  const chunks=[];
+  for(let i=0;i<items.length;i+=size)chunks.push(items.slice(i,i+size));
+  return chunks;
+}
+
+async function readExistingSourceAliases(env,sources){
+  const byId=new Map(),byUrl=new Map();
+  const ids=[...new Set(sources.map(item=>String(item.source_id||"")).filter(Boolean))];
+  const urls=[...new Set(sources.map(item=>String(item.canonical_url||"")).filter(Boolean))];
+  for(const chunk of chunkItems(ids,50)){
+    const rows=await env.KB_DB.prepare("SELECT source_id,canonical_url FROM kb_sources WHERE source_id IN ("+chunk.map(()=>"?").join(",")+")").bind(...chunk).all();
+    for(const row of rows.results||[])byId.set(row.source_id,row);
+  }
+  for(const chunk of chunkItems(urls,50)){
+    const rows=await env.KB_DB.prepare("SELECT source_id,canonical_url FROM kb_sources WHERE canonical_url IN ("+chunk.map(()=>"?").join(",")+")").bind(...chunk).all();
+    for(const row of rows.results||[])byUrl.set(row.canonical_url,row);
+  }
+  return {byId,byUrl};
+}
+
+async function runResearchImportPhase(env,key,items,size,report){
+  for(const chunk of chunkItems(items,size)){
+    if(!chunk.length)continue;
+    const request=new Request("https://siparaloka.internal/api/v1/admin/knowledge/import",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({[key]:chunk,__allow_chunked_statements:true,__ignore_existing:true})
+    });
+    const result=await importBatch(request,env);
+    const data=await result.json();
+    if(!result.ok||data.ok!==true)throw new Error(data.error||("Gagal mengimpor "+key+"."));
+    report.rows_inserted+=Number(data.rows_inserted||0);
+    report.statements+=Number(data.statements||0);
+    report.calls++;
+  }
+}
+
+async function importGitHubResearchBatch(request,env){
+  if(!env.KB_DB)return fail(request,"Database Knowledge Base belum terhubung.",503,"knowledge_database_not_configured");
+  let body;
+  try{body=await request.json();}catch{return fail(request,"Body JSON impor tidak valid.");}
+  const batchId=cleanText(body?.batch_id,120);
+  if(!/^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(batchId))return fail(request,"batch_id tidak valid.");
+  let files;
+  try{files=await readResearchBatch(batchId);}catch(error){
+    return fail(request,"Gagal mengambil batch riset "+batchId+". "+String(error?.message||error).slice(0,180),502,"research_batch_fetch_failed");
+  }
+  if(!files.files.length)return fail(request,"Tidak ada file JSONL yang dapat diimpor pada batch "+batchId+".",404,"research_batch_empty");
+
+  const conflicts=[];
+  const sources=uniqueById(files.sources,"source_id",conflicts,"source",["canonical_url"]);
+  const documents=uniqueById(files.documents,"document_id",conflicts,"document",["canonical_source_id","title"]);
+  const rawClaims=uniqueById(files.claims,"claim_id",conflicts,"claim",["document_id","claim_text"]);
+  const quotes=uniqueById(files.quotes,"quote_id",conflicts,"quote",["document_id","source_id","quote_text"]);
+  if(conflicts.length)return fail(request,"Batch memiliki ID yang digunakan ulang dengan identitas berbeda. Tidak ada data yang diimpor.",409,"research_id_conflict",{
+    conflicts:conflicts.slice(0,12),conflict_count:conflicts.length
+  });
+
+  const validSources=sources.filter(source=>isHttpsUrl(source.canonical_url)&&
+    cleanText(source.title,500)&&cleanText(source.publisher,250)&&
+    SOURCE_TYPES.has(source.source_type)&&cleanText(source.publisher_domain||new URL(source.canonical_url).hostname,253));
+  const sourceRows=await readExistingSourceAliases(env,validSources);
+  const aliases=new Map();
+  const sourceByUrl=new Map();
+  const sourcesToImport=[];
+  for(const source of validSources){
+    const id=String(source.source_id),url=String(source.canonical_url);
+    const existingId=sourceRows.byId.get(id);
+    if(existingId){
+      if(existingId.canonical_url!==url)return fail(request,"ID sumber "+id+" sudah dipakai oleh URL berbeda. Impor dihentikan agar relasi tidak tertukar.",409,"research_source_id_conflict");
+      aliases.set(id,existingId.source_id);
+      continue;
+    }
+    const existingUrl=sourceRows.byUrl.get(url);
+    if(existingUrl){aliases.set(id,existingUrl.source_id);continue;}
+    const first=sourceByUrl.get(url);
+    if(first){aliases.set(id,first);continue;}
+    sourceByUrl.set(url,id);
+    aliases.set(id,id);
+    sourcesToImport.push({
+      ...source,
+      publisher_domain:cleanText(source.publisher_domain,253)||new URL(url).hostname,
+      access_status:VALID_ACCESS_STATUSES.has(source.access_status)?source.access_status:"public"
+    });
+  }
+  const resolveSource=id=>{
+    let value=String(id||"");
+    for(let i=0;i<4&&aliases.has(value)&&aliases.get(value)!==value;i++)value=aliases.get(value);
+    return value;
+  };
+  const availableSourceIds=new Set([...validSources.map(x=>resolveSource(x.source_id)),...sourceRows.byId.keys()]);
+  const validDocuments=[];
+  const documentIds=new Set();
+  for(const original of documents){
+    const canonical=resolveSource(original.canonical_source_id);
+    if(!canonical||!availableSourceIds.has(canonical)||!DOCUMENT_TYPES.has(original.document_type)||!DOMAINS.has(original.primary_domain)||
+      !cleanText(original.title,500)||!cleanText(original.summary,3000)||original.is_example===true)continue;
+    const sourceIds=[...new Set([canonical,...(Array.isArray(original.source_ids)?original.source_ids.map(resolveSource):[])])]
+      .filter(id=>availableSourceIds.has(id));
+    const topics=[...new Set((Array.isArray(original.topics)?original.topics:[]).map(String).filter(slug=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)))];
+    const doc={...original,canonical_source_id:canonical,source_ids:sourceIds,topics};
+    validDocuments.push(doc);
+    documentIds.add(doc.document_id);
+  }
+  const documentBySource=new Map();
+  for(const doc of validDocuments){
+    for(const id of doc.source_ids||[]){
+      if(!documentBySource.has(id))documentBySource.set(id,doc);
+    }
+  }
+
+  const validClaims=[];
+  for(const claim of rawClaims){
+    if(!documentIds.has(claim.document_id)||!CLAIM_TYPES.has(claim.claim_type)||!cleanText(claim.claim_text,2000)||!Array.isArray(claim.evidence))continue;
+    const evidence=claim.evidence.map(item=>({...item,source_id:resolveSource(item.source_id)}))
+      .filter(item=>availableSourceIds.has(item.source_id)&&cleanText(item.evidence_note,1000));
+    if(evidence.length)validClaims.push({...claim,evidence});
+  }
+  let socialObservationCount=0,unattachedSocialObservations=0;
+  const claimIds=new Set(validClaims.map(claim=>claim.claim_id));
+  for(const observation of files.socialObservations){
+    const sourceId=resolveSource(observation.source_id);
+    const document=documentBySource.get(sourceId);
+    if(!document||!cleanText(observation.excerpt_summary,1200)){unattachedSocialObservations++;continue;}
+    const suffix=String(observation.observation_id||"").replace(/^KBO-/,"");
+    const claimId="KBC-OBS-"+suffix;
+    if(!suffix||claimIds.has(claimId))continue;
+    const engagement=observation.engagement_snapshot||{};
+    const engagementText="Snapshot engagement pada "+String(observation.captured_at||"tanggal tidak tersedia")+": likes="+String(engagement.likes_count??"tidak tersedia")+", replies="+String(engagement.replies_count??"tidak tersedia")+", shares="+String(engagement.shares_count??"tidak tersedia")+".";
+    const evidenceNote=[String(observation.notes||""),"Atribusi: "+String(observation.attribution_policy||"not specified")+".",engagementText]
+      .filter(Boolean).join(" ").slice(0,1000);
+    validClaims.push({
+      claim_id:claimId,
+      document_id:document.document_id,
+      claim_type:researchSocialClaimType(observation.evidence_type),
+      claim_text:observation.excerpt_summary,
+      evidence:[{source_id:sourceId,locator:String(observation.content_url||"").slice(0,500),evidence_note:evidenceNote}],
+      extracted_at:observation.captured_at||observation.published_at||nowIso(),
+      is_example:false
+    });
+    claimIds.add(claimId);
+    socialObservationCount++;
+    document.topics=[...new Set([...(document.topics||[]),...(Array.isArray(observation.topics)?observation.topics:[])])];
+  }
+
+  const validQuotes=quotes.filter(quote=>documentIds.has(quote.document_id)&&availableSourceIds.has(resolveSource(quote.source_id))&&
+    cleanText(quote.speaker_name,250)&&cleanText(quote.quote_text,500)&&cleanText(quote.context,1500))
+    .map(quote=>({...quote,source_id:resolveSource(quote.source_id),quote_type:VALID_QUOTE_TYPES.has(quote.quote_type)?quote.quote_type:"other"}));
+  const topicsBySlug=new Map();
+  for(const doc of validDocuments){
+    for(const slug of doc.topics||[]){
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))continue;
+      if(!topicsBySlug.has(slug)){
+        topicsBySlug.set(slug,{
+          slug,label:researchTopicLabel(slug),
+          description:"Topik pengetahuan Siparaloka yang digunakan untuk mengelompokkan riset tentang "+researchTopicLabel(slug)+".",
+          domain:doc.primary_domain,parent_slug:null
+        });
+      }
+    }
+  }
+  const report={
+    batch_id:batchId,files:files.files,missing_files:files.missingFiles,
+    counts:{sources:sourcesToImport.length,topics:topicsBySlug.size,documents:validDocuments.length,claims:validClaims.length,quotes:validQuotes.length,social_observations:socialObservationCount},
+    skipped:{invalid_sources:sources.length-validSources.length,documents:documents.length-validDocuments.length,claims:rawClaims.length-(validClaims.filter(x=>!String(x.claim_id).startsWith("KBC-OBS-")).length),quotes:quotes.length-validQuotes.length,unattached_social_observations:unattachedSocialObservations,duplicate_source_ids:files.sources.length-sources.length,duplicate_document_ids:files.documents.length-documents.length},
+    rows_inserted:0,statements:0,calls:0
+  };
+  try{
+    await runResearchImportPhase(env,"sources",sourcesToImport,40,report);
+    await runResearchImportPhase(env,"topics",[...topicsBySlug.values()],40,report);
+    await runResearchImportPhase(env,"documents",validDocuments,4,report);
+    await runResearchImportPhase(env,"claims",validClaims,40,report);
+    await runResearchImportPhase(env,"quotes",validQuotes,20,report);
+  }catch(error){
+    return fail(request,"Impor batch "+batchId+" terhenti setelah sebagian data diproses. Aman untuk dijalankan ulang. "+String(error?.message||error).slice(0,180),409,"research_import_partial",{report});
+  }
+  return response(request,{
+    ok:true,
+    message:"Batch riset berhasil dimasukkan. Semua dokumen, klaim, dan kutipan tetap draft/perlu ditinjau.",
+    report,
+    verification_status:"needs_review",
+    publication_status:"draft"
+  },201);
+}
+
 
 async function adminDocumentList(request,env,url){
   const status=cleanText(url.searchParams.get("status"),20);
@@ -570,6 +872,8 @@ export async function handleKnowledgeRequest(request,env,url){
     const auth=requireAdmin(request,env);
     if(auth.response)return auth.response;
     if(path==="/api/v1/admin/knowledge/import"&&request.method==="POST")return importBatch(request,env);
+    if(path==="/api/v1/admin/knowledge/import-github/batches"&&request.method==="GET")return listResearchBatchFolders(request);
+    if(path==="/api/v1/admin/knowledge/import-github"&&request.method==="POST")return importGitHubResearchBatch(request,env);
     if(path==="/api/v1/admin/knowledge/documents"&&request.method==="GET")return adminDocumentList(request,env,url);
     const docEdit=path.match(/^\/api\/v1\/admin\/knowledge\/documents\/([^/]+)$/);
     if(docEdit&&request.method==="PATCH")return updateDraftDocument(request,env,decodeURIComponent(docEdit[1]));
