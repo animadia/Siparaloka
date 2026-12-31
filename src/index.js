@@ -408,10 +408,10 @@ export async function retrieveArchiveContext(message, env) {
 export async function retrieveKnowledgeContext(message,env){
   if(!env.KB_DB)return {records:[],failures:[],query_terms:[]};
   const {terms}=extractSearchTerms(message);
-  const clauses=terms.map(()=>"(LOWER(d.title) LIKE ? OR LOWER(d.summary) LIKE ? OR LOWER(d.curated_content) LIKE ? OR EXISTS (SELECT 1 FROM kb_claims c WHERE c.document_id=d.document_id AND c.status='verified' AND c.is_example=0 AND LOWER(c.claim_text) LIKE ?) OR EXISTS (SELECT 1 FROM kb_quotes q WHERE q.document_id=d.document_id AND q.verification_status='verified' AND q.is_example=0 AND LOWER(q.quote_text) LIKE ?))");
+  const clauses=terms.map(()=>"(LOWER(d.title) LIKE ? OR LOWER(d.summary) LIKE ? OR LOWER(d.curated_content) LIKE ? OR EXISTS (SELECT 1 FROM kb_claims c WHERE c.document_id=d.document_id AND c.status='verified' AND c.is_example=0 AND LOWER(c.claim_text) LIKE ?) OR EXISTS (SELECT 1 FROM kb_quotes q WHERE q.document_id=d.document_id AND q.verification_status='verified' AND q.is_example=0 AND LOWER(q.quote_text) LIKE ?) OR EXISTS (SELECT 1 FROM kb_document_topics dt JOIN kb_topics t ON t.topic_id=dt.topic_id WHERE dt.document_id=d.document_id AND (LOWER(t.slug) LIKE ? OR LOWER(t.label) LIKE ?)))");
   const params=terms.flatMap(term=>{
     const pattern="%"+term+"%";
-    return [pattern,pattern,pattern,pattern,pattern];
+    return [pattern,pattern,pattern,pattern,pattern,pattern,pattern];
   });
   const matchSql=clauses.length?" AND ("+clauses.join(" OR ")+")":"";
   try{
@@ -423,7 +423,7 @@ export async function retrieveKnowledgeContext(message,env){
     if(!rows.length)return {records:[],failures:[],query_terms:terms};
     const ids=rows.map(row=>row.document_id);
     const marks=ids.map(()=>"?").join(",");
-    const [sourceResult,topicResult,claimResult,quoteResult]=await Promise.all([
+    const [sourceResult,topicResult,claimResult,quoteResult,metricResult]=await Promise.all([
       env.KB_DB.prepare(
         "SELECT ds.document_id,s.source_id,s.title,s.canonical_url,s.publisher,s.source_type,ds.relation FROM kb_document_sources ds JOIN kb_sources s ON s.source_id=ds.source_id WHERE ds.document_id IN ("+marks+") AND s.is_example=0"
       ).bind(...ids).all(),
@@ -435,6 +435,9 @@ export async function retrieveKnowledgeContext(message,env){
       ).bind(...ids).all(),
       env.KB_DB.prepare(
         "SELECT q.document_id,q.quote_id,q.speaker_name,q.speaker_role,q.quote_text,q.original_language,q.translation,q.context,q.quote_type,q.quoted_at,s.title AS source_title,s.canonical_url AS source_url FROM kb_quotes q JOIN kb_sources s ON s.source_id=q.source_id WHERE q.document_id IN ("+marks+") AND q.verification_status='verified' AND q.is_example=0 ORDER BY q.document_id,q.quote_id"
+      ).bind(...ids).all(),
+      env.KB_DB.prepare(
+        "SELECT m.metric_id,m.entity_type,m.entity_id,m.entity_label,m.metric_name,m.value,m.unit,m.platform,m.period_start,m.period_end,m.measured_at,m.source_id,m.methodology,m.comparability_note,s.title AS source_title,s.canonical_url AS source_url FROM kb_metrics m JOIN kb_sources s ON s.source_id=m.source_id WHERE m.source_id IN (SELECT ds.source_id FROM kb_document_sources ds WHERE ds.document_id IN ("+marks+")) AND m.verification_status='verified' AND m.is_example=0 ORDER BY m.measured_at DESC,m.metric_id"
       ).bind(...ids).all()
     ]);
     const group=(items,key)=>items.reduce((map,item)=>{
@@ -446,6 +449,7 @@ export async function retrieveKnowledgeContext(message,env){
     const topicsByDoc=group(topicResult.results||[],"document_id");
     const claimsByDoc=group(claimResult.results||[],"document_id");
     const quotesByDoc=group(quoteResult.results||[],"document_id");
+    const metricsBySource=group(metricResult.results||[],"source_id");
     const records=rows.map(row=>{
       const links=[];
       for(const source of sourcesByDoc.get(row.document_id)||[]){
@@ -468,7 +472,7 @@ export async function retrieveKnowledgeContext(message,env){
         }
       }
       const topics=(topicsByDoc.get(row.document_id)||[]).map(item=>({slug:item.slug,label:item.label,domain:item.domain}));
-      const quotes=(quotesByDoc.get(row.document_id)||[]).map(item=>{
+      const quotes=(quotesByDoc.get(row.document_id)||[]).slice(0,6).map(item=>{
         addSourceLink(links,item.source_title||"Sumber kutipan",item.source_url);
         return {
           quote_id:item.quote_id,speaker_name:item.speaker_name,speaker_role:item.speaker_role,
@@ -477,6 +481,22 @@ export async function retrieveKnowledgeContext(message,env){
           quoted_at:item.quoted_at,source_title:item.source_title,source_url:item.source_url
         };
       });
+      const metricIds=new Set();
+      const metrics=[];
+      for(const source of sourcesByDoc.get(row.document_id)||[]){
+        for(const item of metricsBySource.get(source.source_id)||[]){
+          if(metricIds.has(item.metric_id))continue;
+          metricIds.add(item.metric_id);
+          metrics.push({
+            metric_id:item.metric_id,entity_type:item.entity_type,entity_id:item.entity_id,
+            entity_label:item.entity_label,metric_name:item.metric_name,value:item.value,
+            unit:item.unit,platform:item.platform,period_start:item.period_start,
+            period_end:item.period_end,measured_at:item.measured_at,
+            methodology:item.methodology,comparability_note:item.comparability_note
+          });
+          addSourceLink(links,item.source_title||"Sumber metrik",item.source_url);
+        }
+      }
       return {
         kind:"knowledge_document",
         id:row.document_id,
@@ -485,14 +505,15 @@ export async function retrieveKnowledgeContext(message,env){
         primary_domain:row.primary_domain,
         language:row.language,
         summary:row.summary,
-        curated_content:row.curated_content||"",
+        curated_content:String(row.curated_content||"").slice(0,9000),
         topics,
-        claims:[...claimsMap.values()],
+        claims:[...claimsMap.values()].slice(0,10),
         quotes,
+        metrics:metrics.slice(0,12),
         verification_status:row.verification_status,
         publication_status:row.publication_status,
         archive_url:"https://siparaloka-ai.augies270.workers.dev/api/v1/knowledge/"+encodeURIComponent(row.document_id),
-        source_links:links
+        source_links:links.slice(0,12)
       };
     });
     return {records,failures:[],query_terms:terms};
